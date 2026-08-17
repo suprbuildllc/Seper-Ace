@@ -1,0 +1,117 @@
+import React from 'react';
+import { motion } from 'motion/react';
+import { GridCell } from '../types';
+import { SymbolArtwork } from './SymbolArtwork';
+
+interface GridCellViewProps {
+  cell: GridCell;
+  isSpinning?: boolean;
+}
+
+export const GridCellView: React.FC<GridCellViewProps> = ({ cell, isSpinning }) => {
+  const { symbol, isGoldenCard, isWild, isWinning, isConverting, colIndex = 0, rowIndex = 0 } = cell;
+
+  const isScatter = symbol === 'SC';
+  const isGoldenWild = symbol === 'G' || isWild;
+
+  const shineDelay = ((colIndex * 0.7 + rowIndex * 0.4) % 4.2).toFixed(2);
+
+  // Card backdrop style classes based on symbol and golden status
+  let cardBgClass = 'card-glass';
+  if (isScatter) {
+    cardBgClass = 'card-scatter';
+  } else if (isGoldenWild || isGoldenCard) {
+    cardBgClass = 'card-gold';
+  }
+
+  return (
+    <motion.div
+      layout
+      initial={cell.isNew ? { y: -65, scale: 0.8, opacity: 0 } : false}
+      animate={{
+        y: 0,
+        scale: isWinning ? [1, 1.14, 0.96, 1.08, 1] : 1,
+        opacity: 1,
+      }}
+      transition={{
+        duration: isWinning ? 0.65 : cell.isNew ? 0.38 : 0.2,
+        repeat: isWinning ? Infinity : 0,
+        ease: isWinning ? [0.34, 1.56, 0.64, 1] : 'easeOut',
+      }}
+      className={`relative w-full h-full flex items-center justify-center p-[1px] select-none transition-all ${
+        isWinning ? 'z-25 animate-winning-pop' : 'z-10'
+      }`}
+    >
+      {/* Energy Landing Flare for newly dropped symbols */}
+      {cell.isNew && (
+        <motion.div
+          initial={{ opacity: 0.9, scale: 0.6 }}
+          animate={{ opacity: 0, scale: 1.4 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+          className="absolute -inset-1 rounded-lg border-2 border-cyan-300 bg-amber-300/20 pointer-events-none z-30 shadow-[0_0_14px_#00f0ff]"
+        />
+      )}
+
+      {/* Golden Card Pulsing Outer Border */}
+      {isGoldenCard && (
+        <div className="absolute inset-0 pointer-events-none z-30 rounded-md border-2 border-yellow-300 shadow-[0_0_12px_rgba(250,204,21,0.9),inset_0_0_6px_rgba(254,240,138,0.7)] animate-gold-pulse" />
+      )}
+
+      {/* Winning Highlight Gold Ring Glow & Pop Halo */}
+      {isWinning && (
+        <>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{
+              opacity: [0.9, 1, 0.9],
+              boxShadow: [
+                '0 0 14px rgba(254, 240, 138, 0.95), inset 0 0 10px rgba(246, 176, 26, 0.9)',
+                '0 0 24px rgba(254, 240, 138, 1), inset 0 0 14px rgba(246, 176, 26, 1)',
+                '0 0 14px rgba(254, 240, 138, 0.95), inset 0 0 10px rgba(246, 176, 26, 0.9)',
+              ],
+            }}
+            transition={{ repeat: Infinity, duration: 0.65, ease: 'easeInOut' }}
+            className="absolute inset-0 rounded-md border-2 border-yellow-200 pointer-events-none z-35"
+          />
+          {/* Subtle pop sparkle aura inside cell bounds */}
+          <div className="absolute inset-0 bg-gradient-to-r from-amber-400/25 via-yellow-200/35 to-amber-400/25 rounded-md pointer-events-none z-20 filter blur-[1px] animate-pulse" />
+        </>
+      )}
+
+      {/* Converting Flash to Golden Wild */}
+      {isConverting && (
+        <motion.div
+          initial={{ scale: 0.5, opacity: 0 }}
+          animate={{ scale: [1, 1.3, 1], opacity: [0.9, 1, 0] }}
+          transition={{ duration: 0.45 }}
+          className="absolute inset-0 bg-yellow-200 rounded-md shadow-[0_0_24px_#fde047] pointer-events-none z-40"
+        />
+      )}
+
+      {/* Periodic CSS Sheen effect across cards */}
+      {!isSpinning && !isWinning && (
+        <div className="absolute inset-0 overflow-hidden pointer-events-none z-25 rounded-md">
+          <div
+            className="w-full h-full bg-gradient-to-r from-transparent via-white/35 to-transparent animate-symbol-shine"
+            style={{ animationDelay: `${shineDelay}s` }}
+          />
+        </div>
+      )}
+
+      {/* Main Card Surface */}
+      <div
+        className={`w-full h-full rounded-md overflow-hidden relative ${cardBgClass} ${
+          isSpinning ? 'blur-[0.5px] brightness-110' : ''
+        }`}
+      >
+        <SymbolArtwork
+          symbol={symbol}
+          isGoldenCard={isGoldenCard}
+          isWild={isWild}
+          isWinning={isWinning}
+          isConverting={isConverting}
+        />
+      </div>
+    </motion.div>
+  );
+};
