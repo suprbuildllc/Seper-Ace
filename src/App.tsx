@@ -9,6 +9,7 @@ import { FooterBar } from './components/FooterBar';
 import { NavigationDrawer } from './components/NavigationDrawer';
 import { TournamentTicker } from './components/TournamentTicker';
 import { VaultCoinFlyingCanvas } from './components/VaultCoinFlyingCanvas';
+import { CardDefs } from './components/CardDefs';
 
 // Modals
 import { BuyBonusModal } from './components/modals/BuyBonusModal';
@@ -23,6 +24,7 @@ import { VaultModal } from './components/modals/VaultModal';
 import { TournamentModal } from './components/modals/TournamentModal';
 import { VIPClubModal } from './components/modals/VIPClubModal';
 import { WithdrawalInterceptModal } from './components/modals/WithdrawalInterceptModal';
+import { JackpotModal } from './components/modals/JackpotModal';
 
 // Utilities & Engines
 import { executeSpin, generateInitialGrid } from './utils/mathEngine';
@@ -142,6 +144,12 @@ export default function App() {
     vipTier: 'Gold',
   });
 
+  // Progressive Jackpot State
+  const [jackpotValue, setJackpotValue] = useState<number>(128450.0);
+  const [totalBetsPlaced, setTotalBetsPlaced] = useState<number>(0);
+  const [hasJackpotIncrement, setHasJackpotIncrement] = useState<boolean>(false);
+  const [isJackpotOpen, setIsJackpotOpen] = useState<boolean>(false);
+
   // Modals Visibility
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [isBuyBonusOpen, setIsBuyBonusOpen] = useState<boolean>(false);
@@ -171,6 +179,15 @@ export default function App() {
   useEffect(() => {
     sound.setMuted(isMuted);
   }, [isMuted]);
+
+  // Ambient Progressive Jackpot Live Network Bets Ticker
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const microIncrement = Math.random() * 0.08 + 0.02;
+      setJackpotValue((prev) => Number((prev + microIncrement).toFixed(2)));
+    }, 2200);
+    return () => clearInterval(timer);
+  }, []);
 
   // Rolling Win Display Counter
   useEffect(() => {
@@ -251,9 +268,16 @@ export default function App() {
         return;
       }
 
-      // Deduct balance
+      // Deduct balance & contribute to progressive jackpot
       if (!isFreeSpinsActive) {
         setBalance((prev) => Number((prev - spinCost).toFixed(2)));
+        if (spinCost > 0) {
+          setTotalBetsPlaced((prev) => Number((prev + spinCost).toFixed(2)));
+          const jackpotContrib = spinCost * 0.025;
+          setJackpotValue((prev) => Number((prev + jackpotContrib).toFixed(2)));
+          setHasJackpotIncrement(true);
+          setTimeout(() => setHasJackpotIncrement(false), 700);
+        }
       }
 
       quickStopRef.current = false;
@@ -652,6 +676,9 @@ export default function App() {
         transition: 'background 1.2s ease-in-out',
       }}
     >
+      {/* SVG Definitions for Royal Card Artwork */}
+      <CardDefs />
+
       {/* Animated Coin Flight from Big Wins to Vault */}
       <VaultCoinFlyingCanvas triggerKey={vaultDepositAnimKey} />
 
@@ -705,11 +732,14 @@ export default function App() {
         hasVaultDepositAnim={vaultDepositAnimKey > 0}
       />
 
-      {/* 2. Real-Time Tournament Ticker Ribbon (RH-2) */}
+      {/* 2. Real-Time Tournament Ticker & Progressive Jackpot Ribbon */}
       <TournamentTicker
         tournament={tournamentData}
+        jackpotValue={jackpotValue}
         onOpenTournament={() => setIsTournamentOpen(true)}
+        onOpenJackpot={() => setIsJackpotOpen(true)}
         recentOvertakeMessage={recentOvertakeMessage}
+        hasJackpotIncrement={hasJackpotIncrement}
       />
 
       {/* 3. Multiplier Bar with Overdrive Support */}
@@ -907,6 +937,15 @@ export default function App() {
         isOpen={isVIPClubOpen}
         onClose={() => setIsVIPClubOpen(false)}
         boostData={boostData}
+      />
+
+      {/* Progressive Jackpot Modal */}
+      <JackpotModal
+        isOpen={isJackpotOpen}
+        onClose={() => setIsJackpotOpen(false)}
+        jackpotValue={jackpotValue}
+        totalBetsPlaced={totalBetsPlaced}
+        betAmount={betAmount}
       />
 
       {/* Withdrawal Intercept Modal (RH-3) */}
