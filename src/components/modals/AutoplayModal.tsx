@@ -4,16 +4,24 @@ import { X, RefreshCw } from 'lucide-react';
 
 interface AutoplayModalProps {
   isOpen: boolean;
-  onSelectSpins: (count: number) => void;
+  onSelectSpins?: (count: number) => void;
+  onSelectAutoSpins?: (count: number) => void;
   onClose: () => void;
 }
 
 export const AutoplayModal: React.FC<AutoplayModalProps> = ({
   isOpen,
   onSelectSpins,
+  onSelectAutoSpins,
   onClose,
 }) => {
   if (!isOpen) return null;
+
+  const handleSelect = (count: number) => {
+    if (onSelectSpins) onSelectSpins(count);
+    if (onSelectAutoSpins) onSelectAutoSpins(count);
+    onClose();
+  };
 
   const spinOptions = [10, 20, 50, 100];
 
@@ -47,10 +55,7 @@ export const AutoplayModal: React.FC<AutoplayModalProps> = ({
           {spinOptions.map((count) => (
             <button
               key={count}
-              onClick={() => {
-                onSelectSpins(count);
-                onClose();
-              }}
+              onClick={() => handleSelect(count)}
               className="py-3 rounded-xl bg-[#0d1728] border border-[#1e2e48] hover:border-[#a07830] flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95 transition-all text-white group"
             >
               <span className="font-['MStiffHei_PRC_UltraBold'] font-black text-lg group-hover:text-[#f6b01a] transition-colors">

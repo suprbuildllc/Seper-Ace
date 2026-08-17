@@ -9,9 +9,20 @@ interface GridCellViewProps {
 }
 
 export const GridCellView: React.FC<GridCellViewProps> = ({ cell, isSpinning }) => {
-  const { symbol, isGoldenCard, isWild, isWinning, isConverting, colIndex = 0, rowIndex = 0 } = cell;
+  const {
+    symbol,
+    isGoldenCard,
+    isWild,
+    isGoldenJoker,
+    isExpandedWild,
+    isWinning,
+    isConverting,
+    colIndex = 0,
+    rowIndex = 0,
+  } = cell;
 
   const isScatter = symbol === 'SC';
+  const isJoker = symbol === 'JK' || isGoldenJoker || isExpandedWild;
   const isGoldenWild = symbol === 'G' || isWild;
 
   const shineDelay = ((colIndex * 0.7 + rowIndex * 0.4) % 4.2).toFixed(2);
@@ -20,6 +31,8 @@ export const GridCellView: React.FC<GridCellViewProps> = ({ cell, isSpinning }) 
   let cardBgClass = 'card-glass';
   if (isScatter) {
     cardBgClass = 'card-scatter';
+  } else if (isJoker) {
+    cardBgClass = 'bg-gradient-to-b from-[#2a0818] via-[#500724] to-[#16020b] border-2 border-[#f472b6] shadow-[0_0_15px_rgba(244,114,182,0.6),inset_0_0_10px_rgba(236,72,153,0.5)]';
   } else if (isGoldenWild || isGoldenCard) {
     cardBgClass = 'card-gold';
   }
@@ -53,8 +66,18 @@ export const GridCellView: React.FC<GridCellViewProps> = ({ cell, isSpinning }) 
       )}
 
       {/* Golden Card Pulsing Outer Border */}
-      {isGoldenCard && (
+      {isGoldenCard && !isJoker && (
         <div className="absolute inset-0 pointer-events-none z-30 rounded-md border-2 border-yellow-300 shadow-[0_0_12px_rgba(250,204,21,0.9),inset_0_0_6px_rgba(254,240,138,0.7)] animate-gold-pulse" />
+      )}
+
+      {/* Golden Joker Pulsing Neon Crimson / Gold Halo */}
+      {isJoker && (
+        <div className="absolute inset-0 pointer-events-none z-30 rounded-md border-2 border-[#f472b6] shadow-[0_0_16px_rgba(236,72,153,0.9),inset_0_0_8px_rgba(253,224,71,0.8)] animate-pulse" />
+      )}
+
+      {/* Expanded Golden Joker Wild Electric Aura */}
+      {isExpandedWild && (
+        <div className="absolute -inset-0.5 pointer-events-none z-35 rounded-md border-2 border-amber-300 bg-gradient-to-b from-pink-500/20 via-yellow-400/20 to-pink-500/20 shadow-[0_0_20px_#f43f5e] animate-pulse" />
       )}
 
       {/* Winning Highlight Gold Ring Glow & Pop Halo */}
@@ -78,13 +101,17 @@ export const GridCellView: React.FC<GridCellViewProps> = ({ cell, isSpinning }) 
         </>
       )}
 
-      {/* Converting Flash to Golden Wild */}
+      {/* Converting Flash to Golden Wild or Golden Joker */}
       {isConverting && (
         <motion.div
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: [1, 1.3, 1], opacity: [0.9, 1, 0] }}
           transition={{ duration: 0.45 }}
-          className="absolute inset-0 bg-yellow-200 rounded-md shadow-[0_0_24px_#fde047] pointer-events-none z-40"
+          className={`absolute inset-0 rounded-md pointer-events-none z-40 ${
+            isJoker
+              ? 'bg-pink-300 shadow-[0_0_30px_#ec4899]'
+              : 'bg-yellow-200 shadow-[0_0_24px_#fde047]'
+          }`}
         />
       )}
 
@@ -108,6 +135,8 @@ export const GridCellView: React.FC<GridCellViewProps> = ({ cell, isSpinning }) 
           symbol={symbol}
           isGoldenCard={isGoldenCard}
           isWild={isWild}
+          isGoldenJoker={isGoldenJoker}
+          isExpandedWild={isExpandedWild}
           isWinning={isWinning}
           isConverting={isConverting}
         />

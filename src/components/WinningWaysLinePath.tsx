@@ -261,7 +261,7 @@ export const WinningWaysLinePath: React.FC<WinningWaysLinePathProps> = ({
                   {item.ways.toLocaleString()} WAYS
                 </span>
                 <span className="font-black text-[10px] text-[#2ecc71]">
-                  +${item.payout.toFixed(2)}
+                  +${(item.payout ?? 0).toFixed(2)}
                 </span>
               </div>
             ))}

@@ -1,20 +1,26 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { Sparkles, Trophy } from 'lucide-react';
-import { sound } from '../../utils/soundEngine';
 
 interface FreeSpinsIntroModalProps {
   isOpen: boolean;
-  spinsAwarded: number;
-  onStart: () => void;
+  spinsAwarded?: number;
+  freeSpinsCount?: number;
+  onStart?: () => void;
+  onStartFreeSpins?: () => void;
 }
 
 export const FreeSpinsIntroModal: React.FC<FreeSpinsIntroModalProps> = ({
   isOpen,
   spinsAwarded,
+  freeSpinsCount,
   onStart,
+  onStartFreeSpins,
 }) => {
   if (!isOpen) return null;
+
+  const count = typeof spinsAwarded === 'number' ? spinsAwarded : typeof freeSpinsCount === 'number' ? freeSpinsCount : 10;
+  const handleStart = onStart || onStartFreeSpins || (() => {});
 
   return (
     <div className="fixed inset-0 bg-black/80 z-[70] flex items-center justify-center p-3 backdrop-blur-sm select-none">
@@ -34,7 +40,7 @@ export const FreeSpinsIntroModal: React.FC<FreeSpinsIntroModalProps> = ({
 
         <div className="my-3 flex items-baseline gap-1">
           <span className="font-['MStiffHei_PRC_UltraBold'] font-black text-5xl text-white">
-            {spinsAwarded}
+            {count}
           </span>
           <span className="font-bold text-sm text-[#f6b01a] uppercase tracking-wider">
             ROUNDS
@@ -43,11 +49,11 @@ export const FreeSpinsIntroModal: React.FC<FreeSpinsIntroModalProps> = ({
 
         <p className="text-xs text-[#cfd6e4] mb-5">
           Elimination multipliers are boosted to{' '}
-          <strong className="text-yellow-300">×2, ×4, ×6, ×10</strong>!
+          <strong className="text-yellow-300">×2, ×4, ×6, ×10</strong> (or up to <strong className="text-red-400">×25 Overdrive</strong>)!
         </p>
 
         <button
-          onClick={onStart}
+          onClick={handleStart}
           className="w-full py-3 rounded-xl bg-gradient-to-b from-[#ffe9a8] via-[#f2b83c] to-[#d07810] border border-[#fffbe8] text-[#7a1000] font-['MStiffHei_PRC_UltraBold'] font-black text-sm uppercase tracking-wider shadow-[0_4px_15px_rgba(246,176,26,0.7)] active:scale-95 cursor-pointer"
         >
           START FREE ROUNDS
@@ -59,20 +65,27 @@ export const FreeSpinsIntroModal: React.FC<FreeSpinsIntroModalProps> = ({
 
 interface FreeSpinsSummaryModalProps {
   isOpen: boolean;
-  totalWin: number;
-  spinsPlayed: number;
-  maxMultiplier: number;
+  totalWin?: number;
+  spinsPlayed?: number;
+  totalSpins?: number;
+  bet?: number;
+  maxMultiplier?: number;
   onClose: () => void;
 }
 
 export const FreeSpinsSummaryModal: React.FC<FreeSpinsSummaryModalProps> = ({
   isOpen,
-  totalWin,
+  totalWin = 0,
   spinsPlayed,
-  maxMultiplier,
+  totalSpins,
+  bet,
+  maxMultiplier = 10,
   onClose,
 }) => {
   if (!isOpen) return null;
+
+  const rounds = typeof totalSpins === 'number' ? totalSpins : typeof spinsPlayed === 'number' ? spinsPlayed : 10;
+  const safeWin = typeof totalWin === 'number' && !isNaN(totalWin) ? totalWin : 0;
 
   return (
     <div className="fixed inset-0 bg-black/80 z-[70] flex items-center justify-center p-3 backdrop-blur-sm select-none">
@@ -95,19 +108,26 @@ export const FreeSpinsSummaryModal: React.FC<FreeSpinsSummaryModalProps> = ({
             Total Win
           </span>
           <span className="font-['MStiffHei_PRC_UltraBold'] font-black text-4xl text-white mt-0.5">
-            ${totalWin.toFixed(2)}
+            ${safeWin.toFixed(2)}
           </span>
         </div>
 
         <div className="w-full p-2.5 rounded-xl bg-[#0d1728] border border-[#1e2e48] flex justify-around text-xs mb-5">
           <div>
             <span className="text-[#aab]">Rounds: </span>
-            <strong className="text-white">{spinsPlayed}</strong>
+            <strong className="text-white">{rounds}</strong>
           </div>
-          <div>
-            <span className="text-[#aab]">Top Mult: </span>
-            <strong className="text-[#f6b01a]">×{maxMultiplier}</strong>
-          </div>
+          {typeof bet === 'number' ? (
+            <div>
+              <span className="text-[#aab]">Bet: </span>
+              <strong className="text-[#f6b01a]">${bet.toFixed(2)}</strong>
+            </div>
+          ) : (
+            <div>
+              <span className="text-[#aab]">Top Mult: </span>
+              <strong className="text-[#f6b01a]">×{maxMultiplier}</strong>
+            </div>
+          )}
         </div>
 
         <button

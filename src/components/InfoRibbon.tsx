@@ -88,7 +88,7 @@ export const InfoRibbon: React.FC<InfoRibbonProps> = ({
               </div>
             ) : latestWin > 0 ? (
               <div className="font-['Cinzel'] font-black text-xs text-yellow-300 animate-pulse tracking-wide truncate">
-                WIN: ${latestWin.toFixed(2)} (x{isFreeSpinsActive ? freeSpinMultiplier : comboMultiplier})
+                WIN: ${(latestWin ?? 0).toFixed(2)} (x{isFreeSpinsActive ? freeSpinMultiplier : comboMultiplier})
               </div>
             ) : (
               <div className="font-['Poppins'] font-semibold text-[10px] sm:text-[11px] text-amber-100/90 tracking-tight text-center leading-tight transition-opacity duration-300">

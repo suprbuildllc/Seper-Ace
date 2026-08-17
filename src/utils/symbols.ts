@@ -91,6 +91,21 @@ export const SYMBOLS: Record<SymbolType, SymbolInfo> = {
     },
     description: 'Golden Wild coin substitute for all symbols except Scatter.',
   },
+  JK: {
+    type: 'JK',
+    name: 'Golden Joker',
+    tier: 'special',
+    color: '#ec4899',
+    bgGradient: 'from-[#fdf2f8] via-[#fbcfe8] to-[#db2777]',
+    borderStroke: '#f472b6',
+    rankColor: '#831843',
+    payouts: {
+      3: 1.0,
+      4: 3.0,
+      5: 6.0,
+    },
+    description: 'Deluxe Golden Joker Wild. Expands to cover the entire column as a Sticky Wild!',
+  },
   SC: {
     type: 'SC',
     name: 'Scatter',
@@ -104,11 +119,11 @@ export const SYMBOLS: Record<SymbolType, SymbolInfo> = {
       4: 5.0,
       5: 10.0,
     },
-    description: 'Crimson $ coin medallion. 3+ awards 10 Free Rounds with 2x multipliers!',
+    description: 'Crimson $ coin medallion. 3+ awards 10 Free Rounds with escalating multipliers!',
   },
 };
 
-// Reel weightings for 5 reels, 4 rows
+// Standard Reel weights
 export const REEL_WEIGHTS: Record<SymbolType, number> = {
   A: 18,
   K: 20,
@@ -116,8 +131,30 @@ export const REEL_WEIGHTS: Record<SymbolType, number> = {
   J: 24,
   S: 26,
   G: 3,
+  JK: 0,
   SC: 4,
 };
 
+// Deluxe Reel weights with Golden Jokers
+export const REEL_WEIGHTS_DELUXE: Record<SymbolType, number> = {
+  A: 17,
+  K: 19,
+  Q: 21,
+  J: 23,
+  S: 24,
+  G: 3,
+  JK: 2.5,
+  SC: 4.5,
+};
+
+// Base game multiplier ladders
 export const MULTIPLIER_BASE = [1, 2, 3, 5];
 export const MULTIPLIER_FREE = [2, 4, 6, 10];
+
+// Deluxe Overdrive multiplier ladders (GR-2)
+export const MULTIPLIER_BASE_DELUXE = [1, 2, 3, 5, 15];
+export const MULTIPLIER_FREE_DELUXE = [2, 4, 6, 10, 25];
+
+// Buy Bonus Costs
+export const BUY_BONUS_COST_CLASSIC = 80;  // 80x bet
+export const BUY_BONUS_COST_DELUXE = 120; // 120x bet with guaranteed Mega-Symbol and 4x start

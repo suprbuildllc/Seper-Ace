@@ -5,19 +5,33 @@ import { sound } from '../../utils/soundEngine';
 import { BigWinCoinParticleCanvas } from '../BigWinCoinParticleCanvas';
 
 interface BigWinCelebrationProps {
-  amount: number;
-  bet: number;
-  onComplete: () => void;
+  isOpen?: boolean;
+  amount?: number;
+  winAmount?: number;
+  bet?: number;
+  onComplete?: () => void;
+  onClose?: () => void;
 }
 
 export const BigWinCelebration: React.FC<BigWinCelebrationProps> = ({
+  isOpen,
   amount,
-  bet,
+  winAmount,
+  bet = 1.0,
   onComplete,
+  onClose,
 }) => {
+  const actualAmount = typeof winAmount === 'number' ? winAmount : typeof amount === 'number' ? amount : 0;
+  const isVisible = isOpen !== undefined ? isOpen : actualAmount > 0;
+
+  const handleClose = () => {
+    if (onClose) onClose();
+    if (onComplete) onComplete();
+  };
+
   const [displayedAmount, setDisplayedAmount] = useState(0);
 
-  const ratio = amount / Math.max(0.1, bet);
+  const ratio = actualAmount / Math.max(0.1, bet);
   let title = 'BIG WIN';
   let tier: 'big' | 'mega' | 'super' = 'big';
   if (ratio >= 50) {
@@ -29,6 +43,8 @@ export const BigWinCelebration: React.FC<BigWinCelebrationProps> = ({
   }
 
   useEffect(() => {
+    if (!isVisible || actualAmount <= 0) return;
+
     sound.orchestralBigWinFanfare(tier);
 
     // Roll up counter animation
@@ -38,7 +54,7 @@ export const BigWinCelebration: React.FC<BigWinCelebrationProps> = ({
       const elapsed = Date.now() - startTime;
       const progress = Math.min(1, elapsed / duration);
       const easeProgress = 1 - Math.pow(1 - progress, 3);
-      setDisplayedAmount(amount * easeProgress);
+      setDisplayedAmount(actualAmount * easeProgress);
 
       if (progress >= 1) {
         clearInterval(interval);
@@ -46,19 +62,21 @@ export const BigWinCelebration: React.FC<BigWinCelebrationProps> = ({
     }, 30);
 
     const autoCloseTimer = setTimeout(() => {
-      onComplete();
+      handleClose();
     }, 4600);
 
     return () => {
       clearInterval(interval);
       clearTimeout(autoCloseTimer);
     };
-  }, [amount, onComplete]);
+  }, [isVisible, actualAmount, tier]);
+
+  if (!isVisible || actualAmount <= 0) return null;
 
   return (
     <div
       id="bigWin"
-      onClick={onComplete}
+      onClick={handleClose}
       className="fixed inset-0 bg-[#04070d]/85 z-[60] flex flex-col items-center justify-center p-4 select-none cursor-pointer backdrop-blur-[3px]"
     >
       {/* Full-screen Gold Coin & Glitter Particle Emitter */}

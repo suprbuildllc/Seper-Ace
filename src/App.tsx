@@ -7,6 +7,8 @@ import { MultiplierHistoryStrip } from './components/MultiplierHistoryStrip';
 import { ControlBar } from './components/ControlBar';
 import { FooterBar } from './components/FooterBar';
 import { NavigationDrawer } from './components/NavigationDrawer';
+import { TournamentTicker } from './components/TournamentTicker';
+import { VaultCoinFlyingCanvas } from './components/VaultCoinFlyingCanvas';
 
 // Modals
 import { BuyBonusModal } from './components/modals/BuyBonusModal';
@@ -17,16 +19,29 @@ import { HistoryModal } from './components/modals/HistoryModal';
 import { SettingsModal } from './components/modals/SettingsModal';
 import { BetSelectorModal } from './components/modals/BetSelectorModal';
 import { AutoplayModal } from './components/modals/AutoplayModal';
+import { VaultModal } from './components/modals/VaultModal';
+import { TournamentModal } from './components/modals/TournamentModal';
+import { VIPClubModal } from './components/modals/VIPClubModal';
+import { WithdrawalInterceptModal } from './components/modals/WithdrawalInterceptModal';
 
 // Utilities & Engines
-import {
-  executeSpin,
-  generateInitialGrid,
-} from './utils/mathEngine';
+import { executeSpin, generateInitialGrid } from './utils/mathEngine';
 import { sound } from './utils/soundEngine';
-import { GridCell, SpinHistoryItem, WaysHit } from './types';
+import {
+  BeginnerBoostData,
+  GameMode,
+  GridCell,
+  SpinHistoryItem,
+  TournamentData,
+  VaultData,
+  WaysHit,
+} from './types';
+import { BUY_BONUS_COST_CLASSIC, BUY_BONUS_COST_DELUXE } from './utils/symbols';
 
 export default function App() {
+  // Mode Selection: 'classic' vs 'deluxe'
+  const [gameMode, setGameMode] = useState<GameMode>('deluxe');
+
   // Game Balances & Bets
   const [balance, setBalance] = useState<number>(1000.0);
   const [level] = useState<number>(1);
@@ -39,7 +54,7 @@ export default function App() {
   const [recentMultipliers, setRecentMultipliers] = useState<number[]>([1, 1, 1]);
 
   // 5-Column Grid State
-  const [grid, setGrid] = useState<GridCell[][]>(() => generateInitialGrid());
+  const [grid, setGrid] = useState<GridCell[][]>(() => generateInitialGrid('deluxe').grid);
   const [spinningColumns, setSpinningColumns] = useState<boolean[]>([false, false, false, false, false]);
 
   // Spin & Cascade Flow State
@@ -53,6 +68,7 @@ export default function App() {
   const [activeRippleColumns, setActiveRippleColumns] = useState<number[]>([]);
   const [activeRippleCells, setActiveRippleCells] = useState<{ col: number; row: number }[]>([]);
   const [rippleTriggerKey, setRippleTriggerKey] = useState<number>(0);
+  const [isOverdriveActive, setIsOverdriveActive] = useState<boolean>(false);
 
   // Quick Stop & Promise tracking
   const quickStopRef = useRef<boolean>(false);
@@ -69,6 +85,63 @@ export default function App() {
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [autoSpinsRemaining, setAutoSpinsRemaining] = useState<number>(0);
 
+  // RH-1: Deluxe Vault State (Persistent Profit Locker)
+  const [vaultData, setVaultData] = useState<VaultData>({
+    balance: 42.5,
+    totalDeposited: 42.5,
+    totalHarvested: 0,
+    nextUnlockTimestamp: Date.now() + 14 * 3600 * 1000,
+    lockedProfitRate: 0.05,
+    transactions: [
+      {
+        id: 'tx_init_1',
+        timestamp: Date.now() - 3600 * 1000,
+        amount: 25.0,
+        type: 'DEPOSIT_BIG_WIN',
+      },
+      {
+        id: 'tx_init_2',
+        timestamp: Date.now() - 7200 * 1000,
+        amount: 17.5,
+        type: 'DEPOSIT_BIG_WIN',
+      },
+    ],
+  });
+  const [vaultDepositAnimKey, setVaultDepositAnimKey] = useState<number>(0);
+
+  // RH-2: Real-Time Tournament State
+  const [tournamentData, setTournamentData] = useState<TournamentData>({
+    id: 'tourney_superace_deluxe',
+    title: '$50K High Roller Series',
+    prizePool: 50000,
+    firstPrize: 12500,
+    endsInSeconds: 14200,
+    playerRank: 3,
+    playerScore: 4250,
+    activeParticipants: 1842,
+    entries: [
+      { rank: 1, name: 'VegasViper99', score: 8400, prize: 12500, avatar: '👑' },
+      { rank: 2, name: 'DiamondHands88', score: 6200, prize: 7500, avatar: '💎' },
+      { rank: 3, name: 'You (Player)', score: 4250, prize: 5000, isPlayer: true, avatar: '⭐' },
+      { rank: 4, name: 'ApexKing_SG', score: 3980, prize: 3500, avatar: '🔥' },
+      { rank: 5, name: 'CyberAce77', score: 3410, prize: 2500, avatar: '⚡' },
+      { rank: 6, name: 'LuckyDragon', score: 2850, prize: 1500, avatar: '🐉' },
+      { rank: 7, name: 'GoldenFalcon', score: 2200, prize: 1000, avatar: '🦅' },
+    ],
+  });
+  const [recentOvertakeMessage, setRecentOvertakeMessage] = useState<string | null>(null);
+
+  // RH-4: Beginner Boost & VIP Club State
+  const [boostData, setBoostData] = useState<BeginnerBoostData>({
+    isActive: true,
+    daysRemaining: 6,
+    hoursRemaining: 18,
+    pointsMultiplier: 2.0,
+    loyaltyPoints: 3450,
+    nextTierPoints: 5000,
+    vipTier: 'Gold',
+  });
+
   // Modals Visibility
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [isBuyBonusOpen, setIsBuyBonusOpen] = useState<boolean>(false);
@@ -80,6 +153,10 @@ export default function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isBetSelectorOpen, setIsBetSelectorOpen] = useState<boolean>(false);
   const [isAutoplayModalOpen, setIsAutoplayModalOpen] = useState<boolean>(false);
+  const [isVaultOpen, setIsVaultOpen] = useState<boolean>(false);
+  const [isTournamentOpen, setIsTournamentOpen] = useState<boolean>(false);
+  const [isVIPClubOpen, setIsVIPClubOpen] = useState<boolean>(false);
+  const [isWithdrawalInterceptOpen, setIsWithdrawalInterceptOpen] = useState<boolean>(false);
 
   // Big Win Celebration Modal
   const [celebrationWinAmount, setCelebrationWinAmount] = useState<number>(0);
@@ -149,12 +226,25 @@ export default function App() {
     });
   }, []);
 
+  // Mode Switcher Handler
+  const handleToggleGameMode = (mode: GameMode) => {
+    if (isSpinning) return;
+    setGameMode(mode);
+    sound.buttonClick();
+    const { grid: newGrid } = generateInitialGrid(mode);
+    setGrid(newGrid);
+  };
+
   // Main Spin Execution Loop
   const handleSpin = useCallback(
-    async (isBonusBuy = false) => {
+    async (isBonusBuy = false, isDeluxeBonusBuy = false) => {
       if (isSpinningRef.current) return;
 
-      const spinCost = isBonusBuy ? betAmount * 50 : isFreeSpinsActive ? 0 : betAmount;
+      const bonusBuyCost = isDeluxeBonusBuy
+        ? betAmount * BUY_BONUS_COST_DELUXE
+        : betAmount * BUY_BONUS_COST_CLASSIC;
+      const spinCost = isBonusBuy ? bonusBuyCost : isFreeSpinsActive ? 0 : betAmount;
+
       if (!isFreeSpinsActive && balance < spinCost) {
         setAutoSpinsRemaining(0);
         setIsSettingsOpen(true);
@@ -168,22 +258,28 @@ export default function App() {
 
       quickStopRef.current = false;
       activeDelaysRef.current = [];
-      setSpinCount((prev) => prev + 1);
+      const currentSpinIdx = spinCount + 1;
+      setSpinCount(currentSpinIdx);
       setCascadeDepth(0);
       setCurrentWaysHits([]);
       setIsSpinning(true);
       setCurrentWin(0);
-      setComboMultiplier(isFreeSpinsActive ? 2 : 1);
+      setIsOverdriveActive(false);
+      setComboMultiplier(isFreeSpinsActive ? (gameMode === 'deluxe' ? 2 : 2) : 1);
       sound.spinStart();
 
       // Start all 5 columns spinning
       setSpinningColumns([true, true, true, true, true]);
 
       // Calculate Math Engine Results
+      const effectiveMode: GameMode = isDeluxeBonusBuy ? 'deluxe' : gameMode;
       const spinResult = executeSpin(
         betAmount,
         isFreeSpinsActive,
-        isBonusBuy ? 3 : 0
+        isBonusBuy ? 3 : 0,
+        effectiveMode,
+        isDeluxeBonusBuy,
+        currentSpinIdx
       );
 
       const delayPerCol = isTurbo ? 60 : 130;
@@ -228,6 +324,7 @@ export default function App() {
       // Step-by-Step Cascades Execution
       let accumulatedWinThisSpin = 0;
       let maxMultiplierReached = isFreeSpinsActive ? 2 : 1;
+      let hadExpandedJoker = false;
 
       if (spinResult.cascades.length > 0) {
         for (let stepIdx = 0; stepIdx < spinResult.cascades.length; stepIdx++) {
@@ -240,13 +337,28 @@ export default function App() {
           setComboMultiplier(step.comboMultiplier);
           maxMultiplierReached = Math.max(maxMultiplierReached, step.comboMultiplier);
 
+          if (step.isOverdrive) {
+            setIsOverdriveActive(true);
+            sound.overdriveSurge(step.comboMultiplier);
+          }
+
           accumulatedWinThisSpin += step.winAmount;
           setCurrentWin(Number(accumulatedWinThisSpin.toFixed(2)));
 
-          // Golden Card conversion sound (distinct magic chime)
-          if (step.conversions.length > 0) {
+          // Check Golden Joker expansion in Deluxe mode
+          if (
+            step.expandedJokerCols &&
+            step.expandedJokerCols.length > 0 &&
+            effectiveMode === 'deluxe'
+          ) {
+            hadExpandedJoker = true;
+            sound.goldenJokerExpand();
+            setScreenShakeClass('animate-shake-big');
+            setTimeout(() => setScreenShakeClass(''), 400);
+          } else if (step.conversions.length > 0) {
             sound.goldWildMagicChime();
           }
+
           sound.winChime(step.winAmount >= betAmount * 2);
 
           const stepPause = quickStopRef.current ? 120 : isTurbo ? 320 : 680;
@@ -279,6 +391,13 @@ export default function App() {
       setActiveRippleColumns([]);
       setActiveRippleCells([]);
 
+      // Progressive Jackpot Teaser Shower
+      if (spinResult.jackpotTeaserTriggered) {
+        sound.jackpotTeaserDrop();
+        setScreenShakeClass('animate-shake-mega');
+        setTimeout(() => setScreenShakeClass(''), 800);
+      }
+
       // Update last spin win & recent session peak multipliers
       setLastSpinWin(spinResult.totalWin);
       setRecentMultipliers((prev) => [...prev.slice(-2), maxMultiplierReached]);
@@ -295,6 +414,66 @@ export default function App() {
         if (isFreeSpinsActive) {
           setFreeSpinsAccumulatedWin((prev) => Number((prev + spinResult.totalWin).toFixed(2)));
         }
+
+        // RH-1: Vault Lock (5% of Big Wins >= 20x bet)
+        if (spinResult.totalWin >= betAmount * 20 && effectiveMode === 'deluxe') {
+          const vaultDeposit = Number((spinResult.totalWin * 0.05).toFixed(2));
+          setVaultData((prev) => ({
+            ...prev,
+            balance: Number((prev.balance + vaultDeposit).toFixed(2)),
+            totalDeposited: Number((prev.totalDeposited + vaultDeposit).toFixed(2)),
+            transactions: [
+              {
+                id: `tx_${Date.now()}`,
+                timestamp: Date.now(),
+                amount: vaultDeposit,
+                type: 'DEPOSIT_BIG_WIN',
+              },
+              ...prev.transactions,
+            ],
+          }));
+          setVaultDepositAnimKey(Date.now());
+          sound.vaultDepositCoin();
+        }
+
+        // RH-2: Tournament Points Progression
+        const earnedPoints = Math.round(
+          10 + spinResult.cascades.length * 50 + (spinResult.totalWin >= betAmount * 20 ? 500 : 0)
+        );
+        setTournamentData((prev) => {
+          const newScore = prev.playerScore + earnedPoints;
+          let newRank = prev.playerRank;
+          if (newScore > 6200 && prev.playerRank > 1) {
+            newRank = 1;
+            setRecentOvertakeMessage('🔥 You took 1st Place from VegasViper99 (+450 pts)!');
+            sound.tournamentOvertake();
+            setTimeout(() => setRecentOvertakeMessage(null), 4000);
+          } else if (newScore > 5000 && prev.playerRank > 2) {
+            newRank = 2;
+            setRecentOvertakeMessage('⚡ You took 2nd Place (+350 pts)!');
+            sound.tournamentOvertake();
+            setTimeout(() => setRecentOvertakeMessage(null), 4000);
+          }
+          return {
+            ...prev,
+            playerScore: newScore,
+            playerRank: newRank,
+          };
+        });
+
+        // RH-4: VIP Loyalty Points Progression
+        const earnedLoyalty = Math.round(earnedPoints * boostData.pointsMultiplier);
+        setBoostData((prev) => {
+          const newPoints = prev.loyaltyPoints + earnedLoyalty;
+          let newTier = prev.vipTier;
+          if (newPoints >= 5000) newTier = 'Platinum';
+          else if (newPoints >= 1000) newTier = 'Gold';
+          return {
+            ...prev,
+            loyaltyPoints: newPoints,
+            vipTier: newTier,
+          };
+        });
       }
 
       // Record History
@@ -302,6 +481,7 @@ export default function App() {
         {
           id: spinResult.spinId,
           timestamp: Date.now(),
+          gameMode: effectiveMode,
           bet: betAmount,
           win: spinResult.totalWin,
           ways: 1024,
@@ -310,6 +490,8 @@ export default function App() {
           isFreeSpin: isFreeSpinsActive,
           freeSpinsAwarded: spinResult.freeSpinsAwarded,
           isBonusBuy,
+          hasExpandedJoker: hadExpandedJoker,
+          hasMegaSymbol: spinResult.megaSymbols && spinResult.megaSymbols.length > 0,
         },
         ...prev.slice(0, 49),
       ]);
@@ -356,17 +538,30 @@ export default function App() {
     [
       balance,
       betAmount,
+      boostData.pointsMultiplier,
       freeSpinsRemaining,
+      gameMode,
       isFreeSpinsActive,
       isTurbo,
       autoSpinsRemaining,
+      spinCount,
       waitDelay,
     ]
   );
 
   // Autoplay Trigger
   useEffect(() => {
-    if (isSpinning || isFreeSpinsIntroOpen || isFreeSpinsSummaryOpen || isBuyBonusOpen) return;
+    if (
+      isSpinning ||
+      isFreeSpinsIntroOpen ||
+      isFreeSpinsSummaryOpen ||
+      isBuyBonusOpen ||
+      isVaultOpen ||
+      isTournamentOpen ||
+      isVIPClubOpen ||
+      isWithdrawalInterceptOpen
+    )
+      return;
 
     if (isFreeSpinsActive && freeSpinsRemaining > 0) {
       const timer = setTimeout(() => {
@@ -390,7 +585,11 @@ export default function App() {
     isFreeSpinsIntroOpen,
     isFreeSpinsSummaryOpen,
     isSpinning,
+    isTournamentOpen,
     isTurbo,
+    isVIPClubOpen,
+    isVaultOpen,
+    isWithdrawalInterceptOpen,
   ]);
 
   const handleStartFreeSpins = () => {
@@ -402,23 +601,61 @@ export default function App() {
     sound.buttonClick();
   };
 
-  const handleConfirmBuyBonus = () => {
+  const handleConfirmBuyBonus = (isDeluxe: boolean) => {
     setIsBuyBonusOpen(false);
     sound.buttonClick();
-    handleSpin(true);
+    handleSpin(true, isDeluxe);
+  };
+
+  // Harvest Vault Dividend
+  const handleHarvestVault = () => {
+    if (vaultData.balance <= 0) return;
+    const harvestAmount = vaultData.balance;
+    setBalance((prev) => Number((prev + harvestAmount).toFixed(2)));
+    setVaultData((prev) => ({
+      ...prev,
+      balance: 0,
+      totalHarvested: Number((prev.totalHarvested + harvestAmount).toFixed(2)),
+      transactions: [
+        {
+          id: `tx_${Date.now()}`,
+          timestamp: Date.now(),
+          amount: harvestAmount,
+          type: 'DIVIDEND_HARVEST',
+        },
+        ...prev.transactions,
+      ],
+    }));
+    sound.orchestralBigWinFanfare('big');
+    setIsVaultOpen(false);
+  };
+
+  // Accept 50% Withdrawal Intercept Bonus
+  const handleAcceptWithdrawalBonus = (bonusCredits: number) => {
+    setBalance((prev) => Number((prev + bonusCredits).toFixed(2)));
+    setIsWithdrawalInterceptOpen(false);
+    sound.orchestralBigWinFanfare('mega');
   };
 
   return (
     <div
-      className={`relative w-full h-screen max-w-[520px] mx-auto flex flex-col justify-between overflow-hidden text-[#fff6d8] font-['MStiffHei_PRC_UltraBold'] select-none ${screenShakeClass}`}
+      className={`relative w-full h-screen max-w-[520px] mx-auto flex flex-col justify-between overflow-hidden text-[#fff6d8] font-['Georgia'] select-none ${screenShakeClass}`}
       style={{
-        background: isFreeSpinsActive
-          ? 'radial-gradient(ellipse at 50% 30%, #3b0710 0%, #150205 100%)'
-          : 'radial-gradient(ellipse at 50% 30%, #12233c 0%, #071019 100%)',
+        background:
+          isFreeSpinsActive
+            ? gameMode === 'deluxe'
+              ? 'radial-gradient(ellipse at 50% 30%, #4a0720 0%, #150209 100%)'
+              : 'radial-gradient(ellipse at 50% 30%, #3b0710 0%, #150205 100%)'
+            : gameMode === 'deluxe'
+            ? 'radial-gradient(ellipse at 50% 30%, #1a081a 0%, #060209 100%)'
+            : 'radial-gradient(ellipse at 50% 30%, #12233c 0%, #071019 100%)',
         transition: 'background 1.2s ease-in-out',
       }}
     >
-      {/* Background Royal Damask Filigree & Character Layer with Parallax Depth */}
+      {/* Animated Coin Flight from Big Wins to Vault */}
+      <VaultCoinFlyingCanvas triggerKey={vaultDepositAnimKey} />
+
+      {/* Background Royal Damask Filigree with Animated Deluxe Glow */}
       <motion.div
         animate={
           isFreeSpinsActive
@@ -441,79 +678,51 @@ export default function App() {
         }}
         className="absolute inset-0 pointer-events-none -z-10 overflow-hidden select-none"
       >
-        {/* Subtle Damask Grid Pattern */}
         <div
           className="absolute inset-0 opacity-20"
           style={{
-            backgroundImage: isFreeSpinsActive
-              ? `radial-gradient(circle at 25px 25px, rgba(255,180,60,0.6) 2.5px, transparent 0)`
-              : `radial-gradient(circle at 25px 25px, rgba(246,212,120,0.4) 2px, transparent 0)`,
-            backgroundSize: '50px 50px',
-            transition: 'opacity 0.8s ease',
+            backgroundImage:
+              gameMode === 'deluxe'
+                ? `radial-gradient(circle at 25px 25px, rgba(244,114,182,0.5) 2.5px, transparent 0)`
+                : `radial-gradient(circle at 25px 25px, rgba(246,212,120,0.4) 2px, transparent 0)`,
+            backgroundSize: '48px 48px',
           }}
         />
-
-        {/* Free Spins Ambient Fire Glow Aura */}
-        {isFreeSpinsActive && (
-          <div className="absolute inset-0 bg-gradient-to-t from-red-950/40 via-amber-900/20 to-transparent pointer-events-none animate-pulse" />
-        )}
-
-        {/* Character Art in Top Background above the Reel Grid */}
-        <div className="absolute top-0 inset-x-0 h-[45%] flex items-center justify-center opacity-90">
-          <svg viewBox="0 0 400 300" className="w-full h-full object-contain">
-            <defs>
-              <linearGradient id="charGlow" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#f6d478" stopOpacity="0.4" />
-                <stop offset="100%" stopColor="#071019" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            {/* Ambient Sunburst */}
-            <circle cx="200" cy="120" r="100" fill="url(#charGlow)" />
-            {/* Ace of Spades Crowned Emblem */}
-            <g transform="translate(200, 110) scale(1.1)">
-              {/* Crown */}
-              <path
-                d="M -30,-45 L -20,-25 L 0,-40 L 20,-25 L 30,-45 L 20,-15 L -20,-15 Z"
-                fill="#f6b01a"
-                stroke="#ffe9a8"
-                strokeWidth="1.5"
-              />
-              <circle cx="-30" cy="-47" r="2.5" fill="#fff" />
-              <circle cx="0" cy="-42" r="3" fill="#fff" />
-              <circle cx="30" cy="-47" r="2.5" fill="#fff" />
-              {/* Giant Spade Silhouette */}
-              <path
-                d="M 0,-15 C -25,-15 -45,10 -45,30 C -45,45 -30,55 -15,55 C -5,55 0,45 0,45 C 0,45 5,55 15,55 C 30,55 45,45 45,30 C 45,10 25,-15 0,-15 Z"
-                fill="#0e1b2f"
-                stroke="#b98a2e"
-                strokeWidth="2.5"
-              />
-              <path d="M -8,45 L -15,65 L 15,65 L 8,45 Z" fill="#b98a2e" />
-            </g>
-          </svg>
-        </div>
-
-        {/* Bottom backdrop subtle stone gradient */}
-        <div className="absolute bottom-0 inset-x-0 h-[55%] bg-gradient-to-t from-[#071019] via-[#0b1626]/80 to-transparent" />
       </motion.div>
 
-      {/* 1. Header Bar */}
+      {/* 1. Header Bar with Mode Switcher & Vault Button */}
       <HeaderBar
         onOpenMenu={() => setIsMenuOpen(true)}
         onOpenBuyBonus={() => setIsBuyBonusOpen(true)}
-        onOpenSettings={() => setIsSettingsOpen(true)}
+        onOpenVault={() => setIsVaultOpen(true)}
+        onOpenVIP={() => setIsVIPClubOpen(true)}
+        onOpenTournament={() => setIsTournamentOpen(true)}
+        gameMode={gameMode}
+        onToggleGameMode={handleToggleGameMode}
+        vaultBalance={vaultData.balance}
+        vipTier={boostData.vipTier}
         isFreeSpinsActive={isFreeSpinsActive}
+        hasVaultDepositAnim={vaultDepositAnimKey > 0}
       />
 
-      {/* 2. SuperAce Multiplier Bar (1x 2x 3x 5x Base / 2x 4x 6x 10x Free) */}
+      {/* 2. Real-Time Tournament Ticker Ribbon (RH-2) */}
+      <TournamentTicker
+        tournament={tournamentData}
+        onOpenTournament={() => setIsTournamentOpen(true)}
+        recentOvertakeMessage={recentOvertakeMessage}
+      />
+
+      {/* 3. Multiplier Bar with Overdrive Support */}
       <MultiplierBar
-        comboMultiplier={comboMultiplier}
+        currentMultiplier={comboMultiplier}
         isFreeSpinsActive={isFreeSpinsActive}
         freeSpinsRemaining={freeSpinsRemaining}
         scattersCount={scattersCount}
+        gameMode={gameMode}
+        isOverdriveActive={isOverdriveActive}
       />
 
-      {/* 3. 5-Reel 4-Row Grid with Golden Cards, Cascades, Fireflies, & Popups */}
+      {/* 4. 5x4 Reel Grid with Expanding Jokers & Cascades */}
       <ReelGrid
         grid={grid}
         spinningColumns={spinningColumns}
@@ -530,62 +739,61 @@ export default function App() {
         onQuickStop={handleQuickStop}
       />
 
-      {/* Multipliers History Strip placed cleanly outside the ReelGrid */}
-      <div className="w-full px-3 py-0.5 shrink-0 flex justify-center">
-        <MultiplierHistoryStrip
-          recentMultipliers={recentMultipliers}
-          isFreeSpinsActive={isFreeSpinsActive}
-        />
-      </div>
+      {/* 5. Peak Multiplier History Track */}
+      <MultiplierHistoryStrip recentMultipliers={recentMultipliers} />
 
-      {/* 4. Controls (WIN, BET, TURBO, AUTO, SPIN BUTTON) */}
+      {/* 6. Control Bar */}
       <ControlBar
-        winAmount={displayedWin}
-        betAmount={betAmount}
+        balance={balance}
+        bet={betAmount}
+        win={currentWin}
+        displayedWin={displayedWin}
+        isBalancePulsing={isBalancePulsing}
+        isSpinning={isSpinning}
         isTurbo={isTurbo}
         autoSpinsRemaining={autoSpinsRemaining}
-        isSpinning={isSpinning}
         isFreeSpinsActive={isFreeSpinsActive}
-        onBetChange={(newBet) => {
+        freeSpinsRemaining={freeSpinsRemaining}
+        freeSpinsTotal={freeSpinsTotal}
+        onSpin={() => handleSpin(false)}
+        onToggleTurbo={() => {
+          setIsTurbo((prev) => !prev);
           sound.buttonClick();
-          setBetAmount(newBet);
         }}
         onOpenBetSelector={() => {
-          sound.buttonClick();
-          setIsBetSelectorOpen(true);
-        }}
-        onToggleTurbo={() => {
-          sound.buttonClick();
-          setIsTurbo((prev) => !prev);
-        }}
-        onToggleAutoplay={() => {
-          sound.buttonClick();
-          if (autoSpinsRemaining > 0) {
-            setAutoSpinsRemaining(0);
-          } else {
-            setIsAutoplayModalOpen(true);
+          if (!isSpinning && !isFreeSpinsActive) {
+            setIsBetSelectorOpen(true);
+            sound.buttonClick();
           }
         }}
-        onOpenSettings={() => {
-          sound.buttonClick();
-          setIsSettingsOpen(true);
+        onOpenAutoplay={() => {
+          if (!isSpinning && !isFreeSpinsActive) {
+            setIsAutoplayModalOpen(true);
+            sound.buttonClick();
+          }
         }}
-        onSpin={() => handleSpin(false)}
+        onStopAutoplay={() => {
+          setAutoSpinsRemaining(0);
+          sound.buttonClick();
+        }}
       />
 
-      {/* 5. Footer Bar (LV1, Balance, Wifi Online) */}
+      {/* 7. Footer Bar */}
       <FooterBar
         balance={balance}
         level={level}
         isBalancePulsing={isBalancePulsing}
         lastAddedWin={lastAddedWin}
+        isMuted={isMuted}
+        onToggleMute={() => setIsMuted((prev) => !prev)}
         onTopUpBalance={() => {
-          sound.buttonClick();
-          setBalance((prev) => Number((prev + 500.0).toFixed(2)));
+          setBalance((prev) => Number((prev + 1000).toFixed(2)));
+          sound.winChime(true);
         }}
       />
 
-      {/* --- Navigation Drawer & Modals --- */}
+      {/* MODALS */}
+      {/* Navigation Drawer */}
       <NavigationDrawer
         isOpen={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
@@ -593,8 +801,16 @@ export default function App() {
         onOpenHistory={() => setIsHistoryOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenBuyBonus={() => setIsBuyBonusOpen(true)}
+        onOpenVault={() => setIsVaultOpen(true)}
+        onOpenTournament={() => setIsTournamentOpen(true)}
+        onOpenVIP={() => setIsVIPClubOpen(true)}
+        onOpenWithdrawal={() => setIsWithdrawalInterceptOpen(true)}
         isMuted={isMuted}
         onToggleMute={() => setIsMuted((prev) => !prev)}
+        onTopUpBalance={() => {
+          setBalance((prev) => Number((prev + 1000).toFixed(2)));
+          sound.winChime(true);
+        }}
       />
 
       {/* Buy Bonus Modal */}
@@ -609,35 +825,32 @@ export default function App() {
       {/* Free Spins Intro Modal */}
       <FreeSpinsIntroModal
         isOpen={isFreeSpinsIntroOpen}
-        spinsAwarded={awardedSpinsCount}
-        onStart={handleStartFreeSpins}
+        freeSpinsCount={awardedSpinsCount}
+        onStartFreeSpins={handleStartFreeSpins}
       />
 
       {/* Free Spins Summary Modal */}
       <FreeSpinsSummaryModal
         isOpen={isFreeSpinsSummaryOpen}
         totalWin={freeSpinsAccumulatedWin}
-        spinsPlayed={freeSpinsTotal}
-        maxMultiplier={comboMultiplier}
+        bet={betAmount}
+        totalSpins={freeSpinsTotal}
         onClose={() => setIsFreeSpinsSummaryOpen(false)}
       />
 
-      {/* Big Win Celebration Modal */}
-      {celebrationWinAmount > 0 && (
-        <BigWinCelebration
-          amount={celebrationWinAmount}
-          bet={betAmount}
-          onComplete={() => setCelebrationWinAmount(0)}
-        />
-      )}
-
-      {/* Paytable & Game Rules */}
-      <PaytableModal
-        isOpen={isPaytableOpen}
-        onClose={() => setIsPaytableOpen(false)}
+      {/* Big Win Celebration */}
+      <BigWinCelebration
+        isOpen={celebrationWinAmount > 0}
+        winAmount={celebrationWinAmount}
+        bet={betAmount}
+        onClose={() => setCelebrationWinAmount(0)}
+        onComplete={() => setCelebrationWinAmount(0)}
       />
 
-      {/* History Modal */}
+      {/* Paytable & Rules Modal */}
+      <PaytableModal isOpen={isPaytableOpen} onClose={() => setIsPaytableOpen(false)} />
+
+      {/* Spin History Modal */}
       <HistoryModal
         isOpen={isHistoryOpen}
         history={history}
@@ -647,11 +860,14 @@ export default function App() {
       {/* Settings Modal */}
       <SettingsModal
         isOpen={isSettingsOpen}
-        isMuted={isMuted}
         isTurbo={isTurbo}
-        onToggleMute={() => setIsMuted((prev) => !prev)}
         onToggleTurbo={() => setIsTurbo((prev) => !prev)}
-        onTopUpBalance={() => setBalance((prev) => Number((prev + 100.0).toFixed(2)))}
+        isMuted={isMuted}
+        onToggleMute={() => setIsMuted((prev) => !prev)}
+        onTopUpBalance={() => {
+          setBalance((prev) => Number((prev + 1000).toFixed(2)));
+          sound.winChime(true);
+        }}
         onClose={() => setIsSettingsOpen(false)}
       />
 
@@ -659,15 +875,50 @@ export default function App() {
       <BetSelectorModal
         isOpen={isBetSelectorOpen}
         currentBet={betAmount}
-        onSelectBet={(newBet) => setBetAmount(newBet)}
+        balance={balance}
+        onSelectBet={(b) => setBetAmount(b)}
         onClose={() => setIsBetSelectorOpen(false)}
       />
 
       {/* Autoplay Modal */}
       <AutoplayModal
         isOpen={isAutoplayModalOpen}
-        onSelectSpins={(count) => setAutoSpinsRemaining(count)}
+        onSelectAutoSpins={(count) => setAutoSpinsRemaining(count)}
         onClose={() => setIsAutoplayModalOpen(false)}
+      />
+
+      {/* Deluxe Vault Modal (RH-1) */}
+      <VaultModal
+        isOpen={isVaultOpen}
+        onClose={() => setIsVaultOpen(false)}
+        vaultData={vaultData}
+        onHarvestDividend={handleHarvestVault}
+      />
+
+      {/* Live Tournament Modal (RH-2) */}
+      <TournamentModal
+        isOpen={isTournamentOpen}
+        onClose={() => setIsTournamentOpen(false)}
+        tournament={tournamentData}
+      />
+
+      {/* VIP Club Modal (RH-4) */}
+      <VIPClubModal
+        isOpen={isVIPClubOpen}
+        onClose={() => setIsVIPClubOpen(false)}
+        boostData={boostData}
+      />
+
+      {/* Withdrawal Intercept Modal (RH-3) */}
+      <WithdrawalInterceptModal
+        isOpen={isWithdrawalInterceptOpen}
+        withdrawalAmount={500}
+        onClose={() => setIsWithdrawalInterceptOpen(false)}
+        onAcceptBonusMatch={handleAcceptWithdrawalBonus}
+        onConfirmWithdrawal={() => {
+          setIsWithdrawalInterceptOpen(false);
+          alert('Withdrawal request of $500.00 processed to your linked payment method.');
+        }}
       />
     </div>
   );

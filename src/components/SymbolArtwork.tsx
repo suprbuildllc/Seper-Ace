@@ -5,22 +5,177 @@ interface SymbolArtworkProps {
   symbol: SymbolType;
   isGoldenCard?: boolean;
   isWild?: boolean;
+  isGoldenJoker?: boolean;
+  isExpandedWild?: boolean;
   isWinning?: boolean;
   isConverting?: boolean;
+  megaWidth?: number;
+  megaHeight?: number;
 }
 
 export const SymbolArtwork: React.FC<SymbolArtworkProps> = ({
   symbol,
   isGoldenCard = false,
   isWild = false,
+  isGoldenJoker = false,
+  isExpandedWild = false,
   isWinning = false,
   isConverting = false,
+  megaWidth,
+  megaHeight,
 }) => {
-  // 1. Golden Wild Coin Medallion (G or isWild)
+  // 1. Golden Joker Wild (JK or isGoldenJoker or isExpandedWild)
+  if (symbol === 'JK' || isGoldenJoker || isExpandedWild) {
+    return (
+      <div className="relative w-full h-full flex items-center justify-center p-0.5 select-none overflow-hidden">
+        <svg viewBox="0 0 100 130" className="w-full h-full filter drop-shadow-[0_4px_12px_rgba(236,72,153,0.85)]">
+          <defs>
+            <radialGradient id="jkCoinBase" cx="50%" cy="40%" r="55%">
+              <stop offset="0%" stopColor="#fff1f2" />
+              <stop offset="25%" stopColor="#fbcfe8" />
+              <stop offset="55%" stopColor="#ec4899" />
+              <stop offset="85%" stopColor="#be185d" />
+              <stop offset="100%" stopColor="#500724" />
+            </radialGradient>
+            <linearGradient id="jkGoldBorder" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="25%" stopColor="#fde047" />
+              <stop offset="50%" stopColor="#eab308" />
+              <stop offset="80%" stopColor="#854d0e" />
+              <stop offset="100%" stopColor="#fef08a" />
+            </linearGradient>
+            <linearGradient id="jkBannerGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#db2777" />
+              <stop offset="50%" stopColor="#9d174d" />
+              <stop offset="100%" stopColor="#4c0519" />
+            </linearGradient>
+            <linearGradient id="jkJesterCap" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#9333ea" />
+              <stop offset="50%" stopColor="#db2777" />
+              <stop offset="100%" stopColor="#f59e0b" />
+            </linearGradient>
+            <filter id="jkGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#000000" floodOpacity="0.9" />
+            </filter>
+          </defs>
+
+          {/* Outer Gold Rim with Diamond Studs */}
+          <circle cx="50" cy="54" r="44" fill="#500724" stroke="url(#jkGoldBorder)" strokeWidth="2.5" />
+          <circle cx="50" cy="54" r="41" fill="url(#jkCoinBase)" stroke="#ffd25e" strokeWidth="1.2" />
+
+          {/* Outer Gem Studs */}
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
+            <circle
+              key={angle}
+              cx="50"
+              cy="13"
+              r="2"
+              fill="#fde047"
+              stroke="#500724"
+              strokeWidth="0.6"
+              transform={`rotate(${angle} 50 54)`}
+            />
+          ))}
+
+          {/* 3-Peaked Royal Jester Cap */}
+          <g filter="url(#jkGlow)">
+            {/* Left Cap Horn with Bell */}
+            <path
+              d="M 50 42 C 40 30 25 22 18 34 C 15 40 22 45 32 44 Z"
+              fill="url(#jkJesterCap)"
+              stroke="#ffd25e"
+              strokeWidth="1.2"
+            />
+            <circle cx="18" cy="34" r="3.2" fill="#fde047" stroke="#854d0e" strokeWidth="0.8" />
+            <circle cx="18" cy="34" r="1" fill="#ffffff" />
+
+            {/* Right Cap Horn with Bell */}
+            <path
+              d="M 50 42 C 60 30 75 22 82 34 C 85 40 78 45 68 44 Z"
+              fill="url(#jkJesterCap)"
+              stroke="#ffd25e"
+              strokeWidth="1.2"
+            />
+            <circle cx="82" cy="34" r="3.2" fill="#fde047" stroke="#854d0e" strokeWidth="0.8" />
+            <circle cx="82" cy="34" r="1" fill="#ffffff" />
+
+            {/* Center Cap Horn with Crowned Bell */}
+            <path
+              d="M 40 44 C 45 25 45 16 50 14 C 55 16 55 25 60 44 Z"
+              fill="url(#jkGoldBorder)"
+              stroke="#854d0e"
+              strokeWidth="1.2"
+            />
+            <circle cx="50" cy="14" r="3.5" fill="#fde047" stroke="#854d0e" strokeWidth="0.8" />
+            <circle cx="50" cy="14" r="1.2" fill="#ef4444" />
+
+            {/* Joker Face */}
+            <ellipse cx="50" cy="54" rx="16" ry="17" fill="#fff1f2" stroke="#500724" strokeWidth="1.4" />
+
+            {/* Joker Royal Harlequin Eye Mask */}
+            <path
+              d="M 36 48 Q 43 45 50 49 Q 57 45 64 48 Q 66 55 60 56 Q 50 52 40 56 Q 34 55 36 48 Z"
+              fill="#831843"
+              stroke="#ffd25e"
+              strokeWidth="1"
+            />
+            <circle cx="43" cy="51" r="1.8" fill="#fde047" />
+            <circle cx="57" cy="51" r="1.8" fill="#fde047" />
+
+            {/* Cheek Diamond Tattoo */}
+            <polygon points="40,58 41.5,60.5 40,63 38.5,60.5" fill="#db2777" />
+            <polygon points="60,58 61.5,60.5 60,63 58.5,60.5" fill="#db2777" />
+
+            {/* Mischievous Grinning Smile with Red Lips */}
+            <path
+              d="M 40 64 Q 50 74 60 64 Q 50 67 40 64 Z"
+              fill="#ffffff"
+              stroke="#500724"
+              strokeWidth="1.2"
+            />
+            <path d="M 38 63 Q 50 76 62 63" stroke="#e11d48" strokeWidth="1.2" fill="none" />
+
+            {/* Ruffled Golden Jester Collar with Bells */}
+            <polygon points="34,70 42,78 50,70 58,78 66,70 58,82 42,82" fill="url(#jkGoldBorder)" stroke="#854d0e" strokeWidth="1" />
+            <circle cx="42" cy="78" r="1.5" fill="#fde047" />
+            <circle cx="58" cy="78" r="1.5" fill="#fde047" />
+          </g>
+
+          {/* 3D JOKER WILD Plaque */}
+          <g filter="url(#jkGlow)">
+            <rect x="8" y="86" width="84" height="26" rx="4" fill="#ffd25e" stroke="#854d0e" strokeWidth="1.5" />
+            <rect x="10" y="88" width="80" height="22" rx="3" fill="url(#jkBannerGrad)" />
+            {/* Rivets */}
+            <circle cx="13" cy="91" r="1.2" fill="#fde047" />
+            <circle cx="87" cy="91" r="1.2" fill="#fde047" />
+            <circle cx="13" cy="107" r="1.2" fill="#fde047" />
+            <circle cx="87" cy="107" r="1.2" fill="#fde047" />
+            {/* JOKER Text */}
+            <text
+              x="50"
+              y="105"
+              textAnchor="middle"
+              fill="url(#jkGoldBorder)"
+              fontSize="14"
+              fontWeight="900"
+              fontFamily="Georgia, serif"
+              letterSpacing="2"
+              stroke="#500724"
+              strokeWidth="0.8"
+            >
+              {isExpandedWild ? 'EXP JOKER' : 'JOKER'}
+            </text>
+          </g>
+        </svg>
+      </div>
+    );
+  }
+
+  // 2. Golden Wild Coin / Wild Card (G or isWild)
   if (symbol === 'G' || isWild) {
     return (
       <div className="relative w-full h-full flex items-center justify-center p-0.5 select-none overflow-hidden">
-        <svg viewBox="0 0 100 125" className="w-full h-full filter drop-shadow-[0_3px_8px_rgba(0,0,0,0.85)]">
+        <svg viewBox="0 0 100 130" className="w-full h-full filter drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)]">
           <defs>
             <radialGradient id="gCoinBase" cx="50%" cy="40%" r="55%">
               <stop offset="0%" stopColor="#fffdf0" />
@@ -30,93 +185,81 @@ export const SymbolArtwork: React.FC<SymbolArtworkProps> = ({
               <stop offset="100%" stopColor="#713f12" />
             </radialGradient>
             <linearGradient id="gCoinRim3D" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#fffdf0" />
+              <stop offset="0%" stopColor="#ffffff" />
               <stop offset="25%" stopColor="#fde047" />
               <stop offset="50%" stopColor="#ca8a04" />
               <stop offset="80%" stopColor="#78350f" />
               <stop offset="100%" stopColor="#fef08a" />
             </linearGradient>
             <linearGradient id="gWildBannerGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#b91c1c" />
-              <stop offset="40%" stopColor="#7f1d1d" />
+              <stop offset="0%" stopColor="#dc2626" />
+              <stop offset="40%" stopColor="#991b1b" />
               <stop offset="100%" stopColor="#450a0a" />
             </linearGradient>
             <linearGradient id="gGoldText" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="45%" stopColor="#fef08a" />
-              <stop offset="100%" stopColor="#eab308" />
+              <stop offset="35%" stopColor="#fef08a" />
+              <stop offset="75%" stopColor="#eab308" />
+              <stop offset="100%" stopColor="#ca8a04" />
             </linearGradient>
             <filter id="wildGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#000000" floodOpacity="0.8" />
+              <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#000000" floodOpacity="0.8" />
             </filter>
           </defs>
 
           {/* Outer Coin Rim with Milled Teeth */}
-          <circle cx="50" cy="56" r="44" fill="#713f12" />
-          <circle cx="50" cy="56" r="43" fill="url(#gCoinRim3D)" stroke="#451a03" strokeWidth="1" />
+          <circle cx="50" cy="58" r="44" fill="#713f12" />
+          <circle cx="50" cy="58" r="43" fill="url(#gCoinRim3D)" stroke="#451a03" strokeWidth="1" />
           
           {/* Milled Edge Notches */}
-          <g stroke="#92400e" strokeWidth="1.5" opacity="0.6">
+          <g stroke="#92400e" strokeWidth="1.5" opacity="0.65">
             {[0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180, 195, 210, 225, 240, 255, 270, 285, 300, 315, 330, 345].map((angle) => (
               <line
                 key={angle}
                 x1="50"
-                y1="13"
+                y1="15"
                 x2="50"
-                y2="17"
-                transform={`rotate(${angle} 50 56)`}
+                y2="19"
+                transform={`rotate(${angle} 50 58)`}
               />
             ))}
           </g>
 
           {/* Main Coin Face */}
-          <circle cx="50" cy="56" r="39" fill="url(#gCoinBase)" stroke="#ca8a04" strokeWidth="1.2" />
-          <circle cx="50" cy="56" r="35" fill="none" stroke="#fef08a" strokeWidth="1" strokeDasharray="2 1.5" opacity="0.8" />
+          <circle cx="50" cy="58" r="39" fill="url(#gCoinBase)" stroke="#ca8a04" strokeWidth="1.2" />
+          <circle cx="50" cy="58" r="35" fill="none" stroke="#fef08a" strokeWidth="1" strokeDasharray="2 1.5" opacity="0.8" />
 
           {/* Sunburst Flare Beams */}
-          <g opacity="0.3" fill="#ffffff">
+          <g opacity="0.35" fill="#ffffff">
             {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((angle) => (
-              <polygon key={angle} points="50,22 52.5,42 47.5,42" transform={`rotate(${angle} 50 56)`} />
+              <polygon key={angle} points="50,24 52.5,44 47.5,44" transform={`rotate(${angle} 50 58)`} />
             ))}
           </g>
 
           {/* Center 3D Royal Spade Relief */}
           <g filter="url(#wildGlow)">
-            {/* Spade Drop Shadow Base */}
             <path
-              d="M 50 28 C 41 40 30 50 30 61 C 30 70 37 76 45 76 C 47.5 76 49 74.5 50 73.5 C 51 74.5 52.5 76 55 76 C 63 76 70 70 70 61 C 70 50 59 40 50 28 Z"
-              fill="#581c87"
-            />
-            {/* 3D Gold Spade Body */}
-            <path
-              d="M 50 30 C 42 41 32 51 32 61 C 32 68 38 74 45 74 C 47.5 74 49 73 50 72 C 51 73 52.5 74 55 74 C 62 74 68 68 68 61 C 68 51 58 41 50 30 Z"
+              d="M 50 30 C 40 43 28 54 28 65 C 28 73 35 79 43 79 C 46 79 48.5 77.5 50 76 C 51.5 77.5 54 79 57 79 C 65 79 72 73 72 65 C 72 54 60 43 50 30 Z"
               fill="url(#gCoinRim3D)"
-              stroke="#fef08a"
-              strokeWidth="1"
+              stroke="#713f12"
+              strokeWidth="1.2"
             />
-            {/* Spade Stem */}
-            <polygon points="50,68 44,83 56,83" fill="#581c87" />
-            <polygon points="50,70 46,81 54,81" fill="url(#gCoinRim3D)" />
-            {/* Crown Atop Spade */}
-            <polygon points="40,46 43,38 47,43 50,36 53,43 57,38 60,46" fill="#fef08a" stroke="#854d0e" strokeWidth="0.8" />
-            <circle cx="50" cy="36" r="1.5" fill="#ef4444" />
+            <polygon points="50,72 44,86 56,86" fill="url(#gCoinRim3D)" stroke="#713f12" strokeWidth="1" />
+            <polygon points="38,50 42,40 47,46 50,38 53,46 58,40 62,50" fill="#fef08a" stroke="#854d0e" strokeWidth="0.8" />
+            <circle cx="50" cy="38" r="1.5" fill="#ef4444" />
           </g>
 
           {/* 3D Red Enamel WILD Plaque */}
           <g filter="url(#wildGlow)">
-            {/* Outer Gold Plaque Frame */}
-            <rect x="12" y="80" width="76" height="24" rx="4" fill="#ca8a04" stroke="#fef08a" strokeWidth="1.5" />
-            {/* Inner Red Enamel Center */}
-            <rect x="14" y="82" width="72" height="20" rx="3" fill="url(#gWildBannerGrad)" />
-            {/* Gold Corner Rivets */}
-            <circle cx="16" cy="84" r="1.2" fill="#fef08a" />
-            <circle cx="84" cy="84" r="1.2" fill="#fef08a" />
-            <circle cx="16" cy="100" r="1.2" fill="#fef08a" />
-            <circle cx="84" cy="100" r="1.2" fill="#fef08a" />
-            {/* WILD Bold Dimensional Typography */}
+            <rect x="10" y="86" width="80" height="26" rx="4" fill="#ca8a04" stroke="#fef08a" strokeWidth="1.5" />
+            <rect x="12" y="88" width="76" height="22" rx="3" fill="url(#gWildBannerGrad)" />
+            <circle cx="15" cy="91" r="1.2" fill="#fef08a" />
+            <circle cx="85" cy="91" r="1.2" fill="#fef08a" />
+            <circle cx="15" cy="107" r="1.2" fill="#fef08a" />
+            <circle cx="85" cy="107" r="1.2" fill="#fef08a" />
             <text
               x="50"
-              y="97.5"
+              y="105"
               textAnchor="middle"
               fill="url(#gGoldText)"
               fontSize="16"
@@ -134,11 +277,11 @@ export const SymbolArtwork: React.FC<SymbolArtworkProps> = ({
     );
   }
 
-  // 2. Scatter Symbol (SC) — Royal Ruby Gem Medallion with Gold $
+  // 3. Scatter Symbol (SC) — Royal Ruby Gem Medallion with Gold $
   if (symbol === 'SC') {
     return (
       <div className="relative w-full h-full flex items-center justify-center p-0.5 select-none overflow-hidden">
-        <svg viewBox="0 0 100 125" className="w-full h-full filter drop-shadow-[0_4px_10px_rgba(225,29,72,0.8)] animate-scatter-pulse">
+        <svg viewBox="0 0 100 130" className="w-full h-full filter drop-shadow-[0_4px_10px_rgba(225,29,72,0.8)] animate-scatter-pulse">
           <defs>
             <radialGradient id="scRubyBg" cx="50%" cy="38%" r="60%">
               <stop offset="0%" stopColor="#f43f5e" />
@@ -164,39 +307,31 @@ export const SymbolArtwork: React.FC<SymbolArtworkProps> = ({
           </defs>
 
           {/* Crimson Royal Bezel Frame with Gold Studs */}
-          <circle cx="50" cy="52" r="44" fill="#31030d" stroke="#ca8a04" strokeWidth="2.5" />
-          <circle cx="50" cy="52" r="41" fill="url(#scRubyBg)" stroke="#ffd25e" strokeWidth="1.2" />
+          <circle cx="50" cy="54" r="44" fill="#31030d" stroke="#ca8a04" strokeWidth="2.5" />
+          <circle cx="50" cy="54" r="41" fill="url(#scRubyBg)" stroke="#ffd25e" strokeWidth="1.2" />
 
           {/* Outer Gem Studs */}
           {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
             <circle
               key={angle}
               cx="50"
-              cy="11"
+              cy="13"
               r="2"
               fill="#fde047"
               stroke="#713f12"
               strokeWidth="0.6"
-              transform={`rotate(${angle} 50 52)`}
+              transform={`rotate(${angle} 50 54)`}
             />
           ))}
 
           {/* Center Minted Gold Dollar Medallion */}
           <g filter="url(#scGoldGlow)">
-            <circle cx="50" cy="48" r="28" fill="url(#scCoinGrad)" stroke="#713f12" strokeWidth="1.8" />
-            <circle cx="50" cy="48" r="24.5" fill="none" stroke="#fef08a" strokeWidth="1" strokeDasharray="2 1.5" />
+            <circle cx="50" cy="50" r="28" fill="url(#scCoinGrad)" stroke="#713f12" strokeWidth="1.8" />
+            <circle cx="50" cy="50" r="24.5" fill="none" stroke="#fef08a" strokeWidth="1" strokeDasharray="2 1.5" />
 
-            {/* Radiant Rays */}
-            <g opacity="0.35" fill="#ffffff">
-              {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
-                <polygon key={angle} points="50,26 51.5,38 48.5,38" transform={`rotate(${angle} 50 48)`} />
-              ))}
-            </g>
-
-            {/* 3D Deep Gold Embossed $ Sign */}
             <text
               x="50"
-              y="60"
+              y="62"
               textAnchor="middle"
               fill="#713f12"
               fontSize="34"
@@ -207,7 +342,7 @@ export const SymbolArtwork: React.FC<SymbolArtworkProps> = ({
             </text>
             <text
               x="50"
-              y="58.5"
+              y="60.5"
               textAnchor="middle"
               fill="#fffdf0"
               fontSize="33"
@@ -221,18 +356,18 @@ export const SymbolArtwork: React.FC<SymbolArtworkProps> = ({
           {/* SCATTER Ribbon Plaque at Bottom */}
           <g filter="url(#scGoldGlow)">
             <path
-              d="M 12 85 L 88 85 L 82 105 L 18 105 Z"
+              d="M 10 90 L 90 90 L 84 112 L 16 112 Z"
               fill="url(#scRibbonGrad)"
               stroke="#ffd25e"
               strokeWidth="1.5"
             />
-            <path d="M 16 87 L 84 87" stroke="#fef08a" strokeWidth="0.8" opacity="0.7" />
+            <path d="M 14 92 L 86 92" stroke="#fef08a" strokeWidth="0.8" opacity="0.7" />
             <text
               x="50"
-              y="100"
+              y="107"
               textAnchor="middle"
               fill="#fef08a"
-              fontSize="12.5"
+              fontSize="13"
               fontWeight="900"
               fontFamily="Arial, sans-serif"
               letterSpacing="2"
@@ -247,427 +382,369 @@ export const SymbolArtwork: React.FC<SymbolArtworkProps> = ({
     );
   }
 
-  // 3. Regular Playing Cards (A, K, Q, J, S)
-  // Determine Card Rank & Micro Suit Configuration
+  // 4. Regular Playing Cards (A, K, Q, J, S)
   const isAce = symbol === 'A';
   const isKing = symbol === 'K';
   const isQueen = symbol === 'Q';
   const isJack = symbol === 'J';
   const isSpade = symbol === 'S';
 
-  const rankText = isSpade ? '10' : symbol;
-  const rankColor = isGoldenCard
-    ? 'text-[#713f12]'
-    : isAce
-    ? 'text-[#0f172a]'
-    : isKing
-    ? 'text-[#0e2a6d]'
-    : isQueen
-    ? 'text-[#991b1b]'
-    : isJack
-    ? 'text-[#14532d]'
-    : 'text-[#1e293b]';
+  const rankText = isSpade ? '' : symbol;
 
   return (
-    <div className="relative w-full h-full flex items-center justify-center p-0.5 select-none overflow-hidden">
-      {/* Real Card Inner Hairline Border */}
-      <div
-        className={`absolute inset-[3px] rounded-[4px] pointer-events-none z-5 border ${
-          isGoldenCard
-            ? 'border-[#92400e]/30'
-            : 'border-[#475569]/20'
-        }`}
-      />
+    <div className="relative w-full h-full flex items-center justify-center select-none overflow-hidden">
+      {/* Top-Left Authentic Card Rank Letter (A, K, Q, J) */}
+      {rankText && (
+        <div className="absolute top-1.5 left-2 z-20 pointer-events-none leading-none">
+          <span className="font-['Arial',sans-serif] font-black text-[18px] sm:text-[20px] text-[#111827] tracking-tight drop-shadow-[0_1px_1px_rgba(255,255,255,0.8)]">
+            {rankText}
+          </span>
+        </div>
+      )}
 
-      {/* Top-Left Authentic Card Index (Rank + Suit Pip) */}
-      <div className="absolute top-1 left-1.5 z-10 flex flex-col items-center pointer-events-none leading-none">
-        <span
-          className={`font-['MStiffHei_PRC_UltraBold'] font-extrabold ${
-            isSpade ? 'text-[11px]' : 'text-[13px]'
-          } ${rankColor} drop-shadow-[0_1px_1px_rgba(255,255,255,0.8)]`}
-        >
-          {rankText}
-        </span>
-        {/* Micro Suit Pip */}
-        <span
-          className={`text-[9px] -mt-0.5 ${
-            isQueen ? 'text-[#dc2626]' : isJack ? 'text-[#16a34a]' : 'text-[#1e293b]'
-          }`}
-        >
-          {isQueen ? '♥' : isJack ? '♣' : '♠'}
-        </span>
-      </div>
-
-      {/* Bottom-Right Inverted Authentic Card Index */}
-      <div className="absolute bottom-1 right-1.5 z-10 flex flex-col items-center pointer-events-none leading-none rotate-180">
-        <span
-          className={`font-['MStiffHei_PRC_UltraBold'] font-extrabold ${
-            isSpade ? 'text-[11px]' : 'text-[13px]'
-          } ${rankColor} drop-shadow-[0_1px_1px_rgba(255,255,255,0.8)]`}
-        >
-          {rankText}
-        </span>
-        {/* Micro Suit Pip */}
-        <span
-          className={`text-[9px] -mt-0.5 ${
-            isQueen ? 'text-[#dc2626]' : isJack ? 'text-[#16a34a]' : 'text-[#1e293b]'
-          }`}
-        >
-          {isQueen ? '♥' : isJack ? '♣' : '♠'}
-        </span>
-      </div>
-
-      {/* Centerpiece Vector Illustration with Rich Realism */}
-      <div className="w-full h-full flex items-center justify-center p-2 z-6">
-        {/* === ACE OF SPADES / SUPER ACE === */}
+      {/* Main Vector Artwork Container matching the reference image */}
+      <div className="w-full h-full flex items-center justify-center p-1 z-10">
+        {/* === ACE (A): 3D GLOSSY BLACK SPADE WITH GOLD BEVELED RIM & "ACE" === */}
         {isAce && (
-          <svg viewBox="0 0 100 120" className="w-full h-full filter drop-shadow-[0_2px_5px_rgba(0,0,0,0.55)]">
+          <svg viewBox="0 0 100 130" className="w-full h-full filter drop-shadow-[0_3px_6px_rgba(0,0,0,0.6)]">
             <defs>
-              <linearGradient id="aceSpadeGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#334155" />
-                <stop offset="35%" stopColor="#1e293b" />
-                <stop offset="80%" stopColor="#0f172a" />
-                <stop offset="100%" stopColor="#020617" />
+              <linearGradient id="aceGoldRim" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#fffbeb" />
+                <stop offset="22%" stopColor="#fde047" />
+                <stop offset="50%" stopColor="#eab308" />
+                <stop offset="78%" stopColor="#a16207" />
+                <stop offset="100%" stopColor="#fef08a" />
               </linearGradient>
-              <linearGradient id="aceGoldFiligree" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="25%" stopColor="#fde047" />
-                <stop offset="60%" stopColor="#ca8a04" />
-                <stop offset="100%" stopColor="#854d0e" />
-              </linearGradient>
-              <radialGradient id="aceSolarRays" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#fef08a" stopOpacity="0.6" />
-                <stop offset="60%" stopColor="#ca8a04" stopOpacity="0.2" />
-                <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+              <radialGradient id="aceBlackGloss" cx="38%" cy="32%" r="65%">
+                <stop offset="0%" stopColor="#374151" />
+                <stop offset="45%" stopColor="#111827" />
+                <stop offset="100%" stopColor="#030712" />
               </radialGradient>
+              <linearGradient id="aceSpecular" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.85" />
+                <stop offset="40%" stopColor="#ffffff" stopOpacity="0.35" />
+                <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="aceTextGold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#ffffff" />
+                <stop offset="25%" stopColor="#fef08a" />
+                <stop offset="60%" stopColor="#eab308" />
+                <stop offset="100%" stopColor="#ca8a04" />
+              </linearGradient>
             </defs>
 
-            {/* Radiating Guilloche Solar Backdrop */}
-            <circle cx="50" cy="56" r="36" fill="url(#aceSolarRays)" />
-            <g stroke="url(#aceGoldFiligree)" strokeWidth="0.6" opacity="0.45">
-              {[0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 220, 240, 260, 280, 300, 320, 340].map((angle) => (
-                <line key={angle} x1="50" y1="26" x2="50" y2="34" transform={`rotate(${angle} 50 56)`} />
-              ))}
-            </g>
-
-            {/* Grand Masterwork 3D Spade Base */}
             <path
-              d="M 50 16 C 36 34 20 48 20 64 C 20 78 32 86 44 86 C 47.5 86 49.5 84 50 83 C 50.5 84 52.5 86 56 86 C 68 86 80 78 80 64 C 80 48 64 34 50 16 Z"
-              fill="url(#aceSpadeGrad)"
-              stroke="url(#aceGoldFiligree)"
-              strokeWidth="1.8"
+              d="M 50 18 C 36 36 18 52 18 72 C 18 88 32 96 44 96 C 47.5 96 49.5 94.5 50 93.5 C 50.5 94.5 52.5 96 56 96 C 68 96 82 88 82 72 C 82 52 64 36 50 18 Z"
+              fill="url(#aceGoldRim)"
+              stroke="#854d0e"
+              strokeWidth="1.2"
             />
-            {/* Spade Stem */}
-            <polygon points="50,72 40,96 60,96" fill="url(#aceSpadeGrad)" stroke="url(#aceGoldFiligree)" strokeWidth="1.2" />
+            <polygon points="50,86 38,110 62,110" fill="url(#aceGoldRim)" stroke="#854d0e" strokeWidth="1.2" />
 
-            {/* Inner Victorian Filigree Scrollwork */}
             <path
-              d="M 50 26 C 41 38 30 48 30 62 C 30 71 36 77 44 77 C 47 77 49 75.5 50 74.5 C 51 75.5 53 77 56 77 C 64 77 70 71 70 62 C 70 48 59 38 50 26 Z"
-              fill="none"
-              stroke="url(#aceGoldFiligree)"
-              strokeWidth="1.4"
+              d="M 50 23 C 38 39 23 54 23 72 C 23 85 34 92 44 92 C 47.5 92 49 90.5 50 89.5 C 51 90.5 52.5 92 56 92 C 66 92 77 85 77 72 C 77 54 62 39 50 23 Z"
+              fill="url(#aceBlackGloss)"
+              stroke="#030712"
+              strokeWidth="0.8"
+            />
+            <polygon points="50,86 42,106 58,106" fill="url(#aceBlackGloss)" />
+
+            <path
+              d="M 50 24 C 40 37 25 50 25 68 C 25 78 30 84 38 82 C 46 80 48 56 50 24 Z"
+              fill="url(#aceSpecular)"
             />
 
-            {/* Baroque Vine Scrolls Inside */}
-            <path d="M 50 36 Q 42 48 40 60 Q 46 64 48 54" fill="none" stroke="url(#aceGoldFiligree)" strokeWidth="1" />
-            <path d="M 50 36 Q 58 48 60 60 Q 54 64 52 54" fill="none" stroke="url(#aceGoldFiligree)" strokeWidth="1" />
-
-            {/* Center Royal Crown Emblem */}
-            <polygon points="40,54 44,44 48,49 50,42 52,49 56,44 60,54" fill="url(#aceGoldFiligree)" stroke="#854d0e" strokeWidth="0.6" />
-            <circle cx="50" cy="42" r="1.6" fill="#ef4444" />
-            <circle cx="44" cy="44" r="1.2" fill="#3b82f6" />
-            <circle cx="56" cy="44" r="1.2" fill="#3b82f6" />
-
-            {/* Central Star Gem */}
-            <circle cx="50" cy="58" r="4" fill="#ffffff" />
-            <circle cx="50" cy="58" r="2.5" fill="#facc15" />
-
-            {/* Gold Ribbon Underneath with "SUPER ACE" */}
-            <path d="M 24 100 L 76 100 L 70 112 L 30 112 Z" fill="#713f12" stroke="#fef08a" strokeWidth="1" />
             <text
               x="50"
-              y="109"
+              y="74"
               textAnchor="middle"
-              fill="#fef08a"
-              fontSize="7.5"
+              fill="url(#aceTextGold)"
+              fontSize="16.5"
               fontWeight="900"
               fontFamily="Georgia, serif"
-              letterSpacing="1.2"
+              letterSpacing="1.8"
+              stroke="#713f12"
+              strokeWidth="0.6"
+              className="drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]"
             >
-              SUPER ACE
+              ACE
             </text>
           </svg>
         )}
 
-        {/* === KING (K) — ROYAL EMPEROR WITH CROWN & SWORD === */}
+        {/* === KING (K): NOBLE KING PORTRAIT WITH 5-POINT CROWN, BEARD & BLUE ROBE === */}
         {isKing && (
-          <svg viewBox="0 0 100 120" className="w-full h-full filter drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)]">
+          <svg viewBox="0 0 100 130" className="w-full h-full filter drop-shadow-[0_2px_5px_rgba(0,0,0,0.45)]">
             <defs>
-              <linearGradient id="kRobeGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#1e3a8a" />
-                <stop offset="50%" stopColor="#172554" />
-                <stop offset="100%" stopColor="#0f172a" />
-              </linearGradient>
-              <linearGradient id="kGoldCrown" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="30%" stopColor="#fde047" />
-                <stop offset="70%" stopColor="#ca8a04" />
-                <stop offset="100%" stopColor="#854d0e" />
-              </linearGradient>
-              <linearGradient id="kSteelSword" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#e2e8f0" />
-                <stop offset="50%" stopColor="#ffffff" />
-                <stop offset="100%" stopColor="#94a3b8" />
+              <linearGradient id="kMantleBlue" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#2563eb" />
+                <stop offset="50%" stopColor="#1d4ed8" />
+                <stop offset="100%" stopColor="#1e3a8a" />
               </linearGradient>
             </defs>
 
-            {/* Royal Imperial Robe */}
-            <path
-              d="M 20 106 L 80 106 L 74 60 L 26 60 Z"
-              fill="url(#kRobeGrad)"
-              stroke="#3b82f6"
-              strokeWidth="1.2"
-            />
-            {/* White Ermine Fur Collar with Black Spots */}
-            <path d="M 28 60 Q 50 74 72 60 Q 50 66 28 60 Z" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="0.8" />
-            <circle cx="42" cy="65" r="1" fill="#0f172a" />
-            <circle cx="50" cy="67" r="1.2" fill="#0f172a" />
-            <circle cx="58" cy="65" r="1" fill="#0f172a" />
+            <g transform="translate(0, 10)">
+              <path
+                d="M 12 112 L 88 112 L 82 82 L 72 80 L 66 94 L 50 108 L 34 94 L 28 80 L 18 82 Z"
+                fill="url(#kMantleBlue)"
+                stroke="#111827"
+                strokeWidth="1.6"
+              />
 
-            {/* King Noble Face */}
-            <ellipse cx="50" cy="50" rx="14" ry="16" fill="#ffedd5" stroke="#ea580c" strokeWidth="0.8" />
-            
-            {/* Noble Beard & Mustache */}
-            <path
-              d="M 38 52 C 38 68 44 76 50 76 C 56 76 62 68 62 52 C 58 56 54 58 50 58 C 46 58 42 56 38 52 Z"
-              fill="#f1f5f9"
-              stroke="#cbd5e1"
-              strokeWidth="0.8"
-            />
-            {/* Mustache */}
-            <path d="M 42 52 Q 50 57 58 52 Q 50 54 42 52 Z" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="0.6" />
-            
-            {/* Eyes & Brows */}
-            <path d="M 42 45 Q 46 43 48 45" stroke="#475569" strokeWidth="1.2" fill="none" />
-            <path d="M 52 45 Q 54 43 58 45" stroke="#475569" strokeWidth="1.2" fill="none" />
-            <circle cx="45" cy="48" r="1.4" fill="#0f172a" />
-            <circle cx="55" cy="48" r="1.4" fill="#0f172a" />
-            <circle cx="45.5" cy="47.5" r="0.5" fill="#ffffff" />
-            <circle cx="55.5" cy="47.5" r="0.5" fill="#ffffff" />
+              <g stroke="#111827" strokeWidth="1.2" opacity="0.95">
+                <line x1="16" y1="94" x2="30" y2="82" />
+                <line x1="14" y1="104" x2="32" y2="88" />
+                <line x1="20" y1="112" x2="34" y2="100" />
+                <line x1="28" y1="82" x2="14" y2="94" />
+                <line x1="32" y1="90" x2="16" y2="104" />
+                <polygon points="22,90 24,92 22,94 20,92" fill="#111827" />
+                <polygon points="24,100 26,102 24,104 22,102" fill="#111827" />
+                
+                <line x1="84" y1="94" x2="70" y2="82" />
+                <line x1="86" y1="104" x2="68" y2="88" />
+                <line x1="80" y1="112" x2="66" y2="100" />
+                <line x1="72" y1="82" x2="86" y2="94" />
+                <line x1="68" y1="90" x2="84" y2="104" />
+                <polygon points="78,90 80,92 78,94 76,92" fill="#111827" />
+                <polygon points="76,100 78,102 76,104 74,102" fill="#111827" />
+              </g>
 
-            {/* Imperial 3D Gold Crown */}
-            <polygon
-              points="32,38 36,18 43,28 50,14 57,28 64,18 68,38"
-              fill="url(#kGoldCrown)"
-              stroke="#713f12"
-              strokeWidth="1.2"
-            />
-            {/* Crown Jewels */}
-            <circle cx="50" cy="15" r="2.5" fill="#ef4444" stroke="#7f1d1d" strokeWidth="0.6" />
-            <circle cx="36" cy="19" r="2" fill="#3b82f6" stroke="#1e3a8a" strokeWidth="0.6" />
-            <circle cx="64" cy="19" r="2" fill="#3b82f6" stroke="#1e3a8a" strokeWidth="0.6" />
-            <circle cx="50" cy="34" r="1.8" fill="#10b981" />
-            <circle cx="42" cy="34" r="1.5" fill="#ef4444" />
-            <circle cx="58" cy="34" r="1.5" fill="#ef4444" />
+              <polygon
+                points="34,80 50,108 66,80 58,80 50,96 42,80"
+                fill="#ffffff"
+                stroke="#111827"
+                strokeWidth="1.6"
+              />
+              <line x1="50" y1="96" x2="50" y2="108" stroke="#111827" strokeWidth="1.4" />
 
-            {/* Ceremonial Sword on Right */}
-            <g filter="drop-shadow(0 2px 3px rgba(0,0,0,0.5))">
-              <line x1="78" y1="26" x2="78" y2="100" stroke="url(#kSteelSword)" strokeWidth="3.2" strokeLinecap="round" />
-              <line x1="70" y1="42" x2="86" y2="42" stroke="url(#kGoldCrown)" strokeWidth="3.5" strokeLinecap="round" />
-              <circle cx="78" cy="103" r="3.5" fill="url(#kGoldCrown)" />
-              <circle cx="78" cy="42" r="1.6" fill="#ef4444" />
+              <path
+                d="M 28 42 C 24 56 22 74 30 84 C 36 84 36 68 34 52 Z"
+                fill="#d97706"
+                stroke="#111827"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M 72 42 C 76 56 78 74 70 84 C 64 84 64 68 66 52 Z"
+                fill="#d97706"
+                stroke="#111827"
+                strokeWidth="1.5"
+              />
+              <path d="M 26 56 Q 28 68 30 76" stroke="#92400e" strokeWidth="1" fill="none" />
+              <path d="M 74 56 Q 72 68 70 76" stroke="#92400e" strokeWidth="1" fill="none" />
+
+              <ellipse cx="50" cy="50" rx="17" ry="19" fill="#fde68a" stroke="#111827" strokeWidth="1.6" />
+
+              <path
+                d="M 33 54 C 33 74 40 84 50 84 C 60 84 67 74 67 54 C 62 60 56 64 50 64 C 44 64 38 60 33 54 Z"
+                fill="#ffffff"
+                stroke="#111827"
+                strokeWidth="1.6"
+              />
+              <path d="M 44 68 Q 44 76 48 80" stroke="#cbd5e1" strokeWidth="1" fill="none" />
+              <path d="M 56 68 Q 56 76 52 80" stroke="#cbd5e1" strokeWidth="1" fill="none" />
+              <path d="M 50 66 L 50 78" stroke="#cbd5e1" strokeWidth="1" fill="none" />
+
+              <path
+                d="M 37 54 Q 50 64 63 54 Q 50 56 37 54 Z"
+                fill="#ffffff"
+                stroke="#111827"
+                strokeWidth="1.5"
+              />
+              <line x1="50" y1="54" x2="50" y2="60" stroke="#111827" strokeWidth="1.2" />
+
+              <path d="M 40 43 Q 45 40 47 43" stroke="#111827" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+              <path d="M 53 43 Q 55 40 60 43" stroke="#111827" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+              <circle cx="43.5" cy="46.5" r="1.6" fill="#111827" />
+              <circle cx="56.5" cy="46.5" r="1.6" fill="#111827" />
+              <path d="M 50 43 L 50 51 Q 48 53 46 52" stroke="#111827" strokeWidth="1.4" fill="none" />
+
+              <rect x="30" y="32" width="40" height="7" fill="#2563eb" stroke="#111827" strokeWidth="1.6" />
+              <line x1="38" y1="32" x2="38" y2="39" stroke="#111827" strokeWidth="1.4" />
+              <line x1="46" y1="32" x2="46" y2="39" stroke="#111827" strokeWidth="1.4" />
+              <line x1="54" y1="32" x2="54" y2="39" stroke="#111827" strokeWidth="1.4" />
+              <line x1="62" y1="32" x2="62" y2="39" stroke="#111827" strokeWidth="1.4" />
+
+              <polygon
+                points="30,32 30,12 40,24 50,8 60,24 70,12 70,32"
+                fill="#f59e0b"
+                stroke="#111827"
+                strokeWidth="1.6"
+              />
+              <line x1="30" y1="32" x2="70" y2="32" stroke="#111827" strokeWidth="1.6" />
             </g>
           </svg>
         )}
 
-        {/* === QUEEN (Q) — ROYAL EMPRESS WITH TIARA & ROSE === */}
+        {/* === QUEEN (Q): QUEEN PORTRAIT WITH MAROON HEADDRESS, RED VEIL & ERMINE COLLAR === */}
         {isQueen && (
-          <svg viewBox="0 0 100 120" className="w-full h-full filter drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)]">
-            <defs>
-              <linearGradient id="qGownGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#be123c" />
-                <stop offset="50%" stopColor="#881337" />
-                <stop offset="100%" stopColor="#4c0519" />
-              </linearGradient>
-              <linearGradient id="qGoldHair" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#fef08a" />
-                <stop offset="40%" stopColor="#eab308" />
-                <stop offset="100%" stopColor="#854d0e" />
-              </linearGradient>
-              <linearGradient id="qTiaraGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="35%" stopColor="#fde047" />
-                <stop offset="80%" stopColor="#ca8a04" />
-                <stop offset="100%" stopColor="#854d0e" />
-              </linearGradient>
-            </defs>
+          <svg viewBox="0 0 100 130" className="w-full h-full filter drop-shadow-[0_2px_5px_rgba(0,0,0,0.45)]">
+            <g transform="translate(0, 8)">
+              <path
+                d="M 28 32 C 20 48 18 80 18 114 L 82 114 C 82 80 80 48 72 32 Z"
+                fill="#dc2626"
+                stroke="#111827"
+                strokeWidth="1.6"
+              />
+              <path d="M 24 64 Q 28 88 26 114" stroke="#991b1b" strokeWidth="1.5" fill="none" />
+              <path d="M 76 64 Q 72 88 74 114" stroke="#991b1b" strokeWidth="1.5" fill="none" />
 
-            {/* Crimson Velvet Royal Gown */}
-            <path
-              d="M 22 106 L 78 106 L 72 62 L 28 62 Z"
-              fill="url(#qGownGrad)"
-              stroke="#fb7185"
-              strokeWidth="1.2"
-            />
-            {/* Golden Lace Collar */}
-            <path d="M 32 62 Q 50 74 68 62" stroke="#fef08a" strokeWidth="2" fill="none" />
-            <circle cx="50" cy="71" r="2" fill="#fef08a" />
+              <path
+                d="M 18 90 L 82 90 L 82 114 L 18 114 Z"
+                fill="#dc2626"
+                stroke="#111827"
+                strokeWidth="1.6"
+              />
+              <line x1="28" y1="90" x2="44" y2="114" stroke="#111827" strokeWidth="1.5" />
+              <line x1="72" y1="90" x2="56" y2="114" stroke="#111827" strokeWidth="1.5" />
+              <line x1="50" y1="92" x2="50" y2="114" stroke="#111827" strokeWidth="1.4" />
 
-            {/* Flowing Golden Curls */}
-            <path d="M 34 40 Q 26 56 28 78 Q 36 70 36 56 Z" fill="url(#qGoldHair)" />
-            <path d="M 66 40 Q 74 56 72 78 Q 64 70 64 56 Z" fill="url(#qGoldHair)" />
+              <path
+                d="M 28 72 C 34 88 66 88 72 72 C 68 80 60 84 50 84 C 40 84 32 80 28 72 Z"
+                fill="#ffffff"
+                stroke="#111827"
+                strokeWidth="1.6"
+              />
+              <path
+                d="M 32 76 Q 50 90 68 76"
+                fill="#ffffff"
+                stroke="#111827"
+                strokeWidth="1.5"
+              />
+              <polygon points="42,78 43,82 41,82" fill="#111827" />
+              <circle cx="42" cy="79" r="0.8" fill="#111827" />
+              <polygon points="50,81 51,85 49,85" fill="#111827" />
+              <circle cx="50" cy="82" r="0.8" fill="#111827" />
+              <polygon points="58,78 59,82 57,82" fill="#111827" />
+              <circle cx="58" cy="79" r="0.8" fill="#111827" />
 
-            {/* Queen Graceful Face */}
-            <ellipse cx="50" cy="50" rx="13" ry="15" fill="#fff1f2" stroke="#f43f5e" strokeWidth="0.8" />
-            
-            {/* Delicate Features, Blush, Rose Lips */}
-            <circle cx="40" cy="54" r="3.5" fill="#fecdd3" opacity="0.6" />
-            <circle cx="60" cy="54" r="3.5" fill="#fecdd3" opacity="0.6" />
-            {/* Eyes */}
-            <path d="M 42 46 Q 46 44 48 46" stroke="#475569" strokeWidth="1.2" fill="none" />
-            <path d="M 52 46 Q 54 44 58 46" stroke="#475569" strokeWidth="1.2" fill="none" />
-            <circle cx="45" cy="48" r="1.3" fill="#0f172a" />
-            <circle cx="55" cy="48" r="1.3" fill="#0f172a" />
-            <circle cx="45.4" cy="47.6" r="0.4" fill="#ffffff" />
-            <circle cx="55.4" cy="47.6" r="0.4" fill="#ffffff" />
-            {/* Red Lips */}
-            <path d="M 46 58 Q 50 61 54 58 Q 50 63 46 58 Z" fill="#e11d48" />
+              <path
+                d="M 34 38 C 30 52 30 70 36 76 C 40 76 40 64 38 48 Z"
+                fill="#94a3b8"
+                stroke="#111827"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M 66 38 C 70 52 70 70 64 76 C 60 76 60 64 62 48 Z"
+                fill="#94a3b8"
+                stroke="#111827"
+                strokeWidth="1.5"
+              />
+              <path d="M 33 52 Q 35 62 36 72" stroke="#64748b" strokeWidth="1" fill="none" />
+              <path d="M 67 52 Q 65 62 64 72" stroke="#64748b" strokeWidth="1" fill="none" />
 
-            {/* Jeweled Diamond Tiara */}
-            <polygon
-              points="34,38 40,24 47,30 50,20 53,30 60,24 66,38"
-              fill="url(#qTiaraGrad)"
-              stroke="#713f12"
-              strokeWidth="1"
-            />
-            <circle cx="50" cy="21" r="2.2" fill="#38bdf8" stroke="#0284c7" strokeWidth="0.5" />
-            <circle cx="40" cy="25" r="1.8" fill="#f43f5e" stroke="#be123c" strokeWidth="0.5" />
-            <circle cx="60" cy="25" r="1.8" fill="#f43f5e" stroke="#be123c" strokeWidth="0.5" />
+              <ellipse cx="50" cy="52" rx="15" ry="18" fill="#fff1f2" stroke="#111827" strokeWidth="1.6" />
 
-            {/* Glowing Royal Crimson Rose */}
-            <g filter="drop-shadow(0 2px 4px rgba(225,29,72,0.6))">
-              <circle cx="76" cy="86" r="8" fill="#e11d48" stroke="#be123c" strokeWidth="1" />
-              <circle cx="76" cy="86" r="5" fill="#f43f5e" />
-              <circle cx="75" cy="85" r="2" fill="#ffffff" opacity="0.6" />
-              <path d="M 76 94 L 76 106" stroke="#16a34a" strokeWidth="2.2" strokeLinecap="round" />
-              <path d="M 76 100 Q 82 98 84 102" stroke="#16a34a" strokeWidth="1.5" fill="none" />
+              <path d="M 41 45 Q 45 42 48 45" stroke="#111827" strokeWidth="1.5" fill="none" />
+              <path d="M 52 45 Q 55 42 59 45" stroke="#111827" strokeWidth="1.5" fill="none" />
+              <circle cx="44" cy="48" r="1.5" fill="#111827" />
+              <circle cx="56" cy="48" r="1.5" fill="#111827" />
+              <path d="M 50 45 L 50 54 Q 48 56 47 55" stroke="#111827" strokeWidth="1.3" fill="none" />
+              <path d="M 46 61 Q 50 63 54 61 Q 50 65 46 61 Z" fill="#dc2626" stroke="#111827" strokeWidth="0.8" />
+
+              <path
+                d="M 32 34 L 34 10 L 66 10 L 68 34 Z"
+                fill="#450a0a"
+                stroke="#111827"
+                strokeWidth="1.6"
+              />
+              <g fill="#7f1d1d" stroke="#111827" strokeWidth="1">
+                <rect x="34" y="6" width="6" height="4" />
+                <rect x="42" y="6" width="6" height="4" />
+                <rect x="52" y="6" width="6" height="4" />
+                <rect x="60" y="6" width="6" height="4" />
+              </g>
+              <line x1="32" y1="34" x2="68" y2="34" stroke="#111827" strokeWidth="1.6" />
+              <g fill="#dc2626">
+                <circle cx="40" cy="20" r="1.8" />
+                <circle cx="50" cy="20" r="1.8" />
+                <circle cx="60" cy="20" r="1.8" />
+                <circle cx="45" cy="27" r="1.5" />
+                <circle cx="55" cy="27" r="1.5" />
+              </g>
             </g>
           </svg>
         )}
 
-        {/* === JACK (J) — ROYAL KNIGHT IN ARMOR === */}
+        {/* === JACK (J): YOUNG KNIGHT PROFILE WITH BLUE CAP & GOLDEN BLONDE CURLS === */}
         {isJack && (
-          <svg viewBox="0 0 100 120" className="w-full h-full filter drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)]">
-            <defs>
-              <linearGradient id="jArmorGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#f8fafc" />
-                <stop offset="40%" stopColor="#cbd5e1" />
-                <stop offset="80%" stopColor="#64748b" />
-                <stop offset="100%" stopColor="#334155" />
-              </linearGradient>
-              <linearGradient id="jTunicGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#15803d" />
-                <stop offset="60%" stopColor="#166534" />
-                <stop offset="100%" stopColor="#052e16" />
-              </linearGradient>
-              <linearGradient id="jPlumeGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#4ade80" />
-                <stop offset="50%" stopColor="#16a34a" />
-                <stop offset="100%" stopColor="#14532d" />
-              </linearGradient>
-            </defs>
+          <svg viewBox="0 0 100 130" className="w-full h-full filter drop-shadow-[0_2px_5px_rgba(0,0,0,0.45)]">
+            <g transform="translate(0, 10)">
+              <path
+                d="M 16 112 L 84 112 L 84 84 L 66 84 L 56 104 L 38 84 L 16 84 Z"
+                fill="#1e3a8a"
+                stroke="#111827"
+                strokeWidth="1.6"
+              />
+              
+              <polygon
+                points="38,84 56,104 66,84 58,84 50,96 44,84"
+                fill="#ffffff"
+                stroke="#111827"
+                strokeWidth="1.6"
+              />
+              <line x1="28" y1="84" x2="48" y2="112" stroke="#111827" strokeWidth="1.5" />
+              <line x1="72" y1="84" x2="58" y2="112" stroke="#111827" strokeWidth="1.5" />
 
-            {/* Emerald Knight Tunic & Breastplate */}
-            <path
-              d="M 22 106 L 78 106 L 72 60 L 28 60 Z"
-              fill="url(#jTunicGrad)"
-              stroke="#22c55e"
-              strokeWidth="1.2"
-            />
-            {/* Steel Gorget / Chestplate */}
-            <path
-              d="M 34 60 L 66 60 L 58 84 L 42 84 Z"
-              fill="url(#jArmorGrad)"
-              stroke="#ca8a04"
-              strokeWidth="1.2"
-            />
-            {/* Gold Fleur-de-lis Crest on Armor */}
-            <circle cx="50" cy="70" r="2.5" fill="#facc15" />
-            <polygon points="50,64 47,72 53,72" fill="#facc15" />
+              <g fill="#fde047" stroke="#111827" strokeWidth="1.4">
+                <circle cx="68" cy="50" r="5" />
+                <circle cx="73" cy="56" r="5" />
+                <circle cx="66" cy="62" r="5" />
+                <circle cx="72" cy="68" r="5" />
+                <circle cx="64" cy="74" r="5" />
+                <circle cx="70" cy="80" r="5" />
+              </g>
+              <path d="M 66 50 A 2 2 0 0 1 69 52" stroke="#ca8a04" strokeWidth="1" fill="none" />
+              <path d="M 71 56 A 2 2 0 0 1 74 58" stroke="#ca8a04" strokeWidth="1" fill="none" />
+              <path d="M 64 62 A 2 2 0 0 1 67 64" stroke="#ca8a04" strokeWidth="1" fill="none" />
+              <path d="M 70 68 A 2 2 0 0 1 73 70" stroke="#ca8a04" strokeWidth="1" fill="none" />
+              <path d="M 62 74 A 2 2 0 0 1 65 76" stroke="#ca8a04" strokeWidth="1" fill="none" />
 
-            {/* Gallant Jack Face */}
-            <ellipse cx="50" cy="48" rx="13" ry="15" fill="#ffedd5" stroke="#ea580c" strokeWidth="0.8" />
-            {/* Eyes */}
-            <path d="M 42 44 Q 46 42 48 44" stroke="#334155" strokeWidth="1.2" fill="none" />
-            <path d="M 52 44 Q 54 42 58 44" stroke="#334155" strokeWidth="1.2" fill="none" />
-            <circle cx="45" cy="47" r="1.3" fill="#0f172a" />
-            <circle cx="55" cy="47" r="1.3" fill="#0f172a" />
-            <path d="M 46 56 Q 50 58 54 56" stroke="#c2410c" strokeWidth="1.2" fill="none" />
+              <path
+                d="M 38 36 L 68 36 L 68 64 C 68 76 56 82 48 82 C 40 82 34 76 34 66 L 34 52 L 32 50 L 32 46 L 36 46 Z"
+                fill="#fde68a"
+                stroke="#111827"
+                strokeWidth="1.6"
+              />
+              <path
+                d="M 36 42 L 30 50 L 33 52 L 31 56 L 34 57 L 34 64"
+                stroke="#111827"
+                strokeWidth="1.5"
+                fill="none"
+              />
 
-            {/* Steel Knight Helm */}
-            <path
-              d="M 34 40 C 34 26 42 20 50 20 C 58 20 66 26 66 40 Z"
-              fill="url(#jArmorGrad)"
-              stroke="#334155"
-              strokeWidth="1.2"
-            />
-            <line x1="38" y1="36" x2="62" y2="36" stroke="#ca8a04" strokeWidth="1.5" />
+              <path d="M 38 43 Q 43 40 47 43" stroke="#111827" strokeWidth="1.5" fill="none" />
+              <circle cx="41" cy="46" r="1.5" fill="#111827" />
+              <path d="M 60 52 Q 64 56 60 62" stroke="#111827" strokeWidth="1.3" fill="none" />
 
-            {/* Flowing Emerald Plume */}
-            <path
-              d="M 50 20 Q 72 8 82 22 Q 68 22 50 24"
-              fill="url(#jPlumeGrad)"
-              stroke="#15803d"
-              strokeWidth="1"
-            />
-
-            {/* Steel Halberd / Axe on Right */}
-            <g filter="drop-shadow(0 2px 3px rgba(0,0,0,0.5))">
-              <line x1="80" y1="20" x2="80" y2="106" stroke="#ca8a04" strokeWidth="3" />
-              <polygon points="80,30 92,18 92,44" fill="url(#jArmorGrad)" stroke="#334155" strokeWidth="1" />
-              <polygon points="80,24 84,12 80,10" fill="url(#jArmorGrad)" />
+              <path
+                d="M 30 36 L 76 36 L 74 14 L 32 14 Z"
+                fill="#1e3a8a"
+                stroke="#111827"
+                strokeWidth="1.6"
+              />
+              <rect x="30" y="30" width="46" height="7" fill="#0f172a" stroke="#111827" strokeWidth="1.5" />
             </g>
           </svg>
         )}
 
-        {/* === 10 / SPADE (S) — ORNATE 3D CHISELED SPADE === */}
+        {/* === 10 / SPADE (S): CLEAN CENTERED 3D MATTE BLACK SPADE === */}
         {isSpade && (
-          <svg viewBox="0 0 100 120" className="w-full h-full filter drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)]">
+          <svg viewBox="0 0 100 130" className="w-full h-full filter drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]">
             <defs>
-              <linearGradient id="sObsidianGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#475569" />
-                <stop offset="45%" stopColor="#1e293b" />
-                <stop offset="85%" stopColor="#0f172a" />
+              <linearGradient id="spadeBlackShade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#1e293b" />
+                <stop offset="60%" stopColor="#0f172a" />
                 <stop offset="100%" stopColor="#020617" />
               </linearGradient>
-              <linearGradient id="sEdgeBevel" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#cbd5e1" />
-                <stop offset="50%" stopColor="#64748b" />
-                <stop offset="100%" stopColor="#1e293b" />
-              </linearGradient>
             </defs>
 
-            {/* 3D Chiseled Spade Body */}
             <path
-              d="M 50 20 C 38 38 24 50 24 64 C 24 76 34 84 45 84 C 47.5 84 49 82.5 50 81.5 C 51 82.5 52.5 84 55 84 C 66 84 76 76 76 64 C 76 50 62 38 50 20 Z"
-              fill="url(#sObsidianGrad)"
-              stroke="url(#sEdgeBevel)"
-              strokeWidth="2"
+              d="M 50 24 C 36 44 20 58 20 76 C 20 90 32 98 44 98 C 47.5 98 49.5 96.5 50 95.5 C 50.5 96.5 52.5 98 56 98 C 68 98 80 90 80 76 C 80 58 64 44 50 24 Z"
+              fill="url(#spadeBlackShade)"
+              stroke="#020617"
+              strokeWidth="1.2"
             />
-            {/* Spade Base */}
-            <polygon points="50,72 42,94 58,94" fill="url(#sObsidianGrad)" stroke="url(#sEdgeBevel)" strokeWidth="1.5" />
-
-            {/* 3D Bevel Facet Ridge (Left Light / Right Shadow) */}
-            <path
-              d="M 50 20 C 38 38 24 50 24 64 C 24 76 34 84 45 84 C 47.5 84 49 82.5 50 81.5 L 50 20 Z"
-              fill="#ffffff"
-              opacity="0.12"
-            />
-
-            {/* Center Ornate Medallion */}
-            <circle cx="50" cy="56" r="10" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.2" />
-            <circle cx="50" cy="56" r="6" fill="#64748b" opacity="0.5" />
-            <circle cx="50" cy="56" r="2" fill="#ffffff" />
+            <polygon points="50,88 38,110 62,110" fill="url(#spadeBlackShade)" stroke="#020617" strokeWidth="1.2" />
           </svg>
         )}
       </div>

@@ -75,7 +75,7 @@ export const WaysToWinOverlay: React.FC<WaysToWinOverlayProps> = ({
                 >
                   <span className="font-bold text-white">{hit.symbol}</span>
                   <span className="text-yellow-400">×{hit.ways} ways</span>
-                  <span className="text-emerald-400 font-bold">${hit.payout.toFixed(2)}</span>
+                  <span className="text-emerald-400 font-bold">${(hit.payout ?? 0).toFixed(2)}</span>
                 </span>
               ))}
               {waysHits.length > 3 && (

@@ -1,54 +1,94 @@
 import React from 'react';
-import { Settings, RefreshCw, Zap, Minus, Plus } from 'lucide-react';
+import { Settings, RefreshCw, Zap, Minus, Plus, Square } from 'lucide-react';
 
 interface ControlBarProps {
-  winAmount: number;
-  betAmount: number;
-  isTurbo: boolean;
-  autoSpinsRemaining: number;
-  isSpinning: boolean;
-  isFreeSpinsActive: boolean;
-  onBetChange: (newBet: number) => void;
-  onOpenBetSelector: () => void;
-  onToggleTurbo: () => void;
-  onToggleAutoplay: () => void;
-  onOpenSettings: () => void;
-  onSpin: () => void;
+  winAmount?: number;
+  win?: number;
+  displayedWin?: number;
+  betAmount?: number;
+  bet?: number;
+  balance?: number;
+  isBalancePulsing?: boolean;
+  isTurbo?: boolean;
+  autoSpinsRemaining?: number;
+  isSpinning?: boolean;
+  isFreeSpinsActive?: boolean;
+  freeSpinsRemaining?: number;
+  freeSpinsTotal?: number;
+  onBetChange?: (newBet: number) => void;
+  onOpenBetSelector?: () => void;
+  onToggleTurbo?: () => void;
+  onToggleAutoplay?: () => void;
+  onOpenAutoplay?: () => void;
+  onStopAutoplay?: () => void;
+  onOpenSettings?: () => void;
+  onSpin?: () => void;
 }
 
 export const ControlBar: React.FC<ControlBarProps> = ({
   winAmount,
+  win,
+  displayedWin,
   betAmount,
-  isTurbo,
-  autoSpinsRemaining,
-  isSpinning,
-  isFreeSpinsActive,
+  bet,
+  isTurbo = false,
+  autoSpinsRemaining = 0,
+  isSpinning = false,
+  isFreeSpinsActive = false,
   onBetChange,
   onOpenBetSelector,
   onToggleTurbo,
   onToggleAutoplay,
+  onOpenAutoplay,
+  onStopAutoplay,
   onOpenSettings,
   onSpin,
 }) => {
+  const currentBet = typeof bet === 'number' ? bet : typeof betAmount === 'number' ? betAmount : 1.0;
+  const currentWinVal =
+    typeof displayedWin === 'number'
+      ? displayedWin
+      : typeof win === 'number'
+      ? win
+      : typeof winAmount === 'number'
+      ? winAmount
+      : 0.0;
+
   const betSteps = [0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0];
 
   const handleDecreaseBet = () => {
-    if (isSpinning) return;
-    const currentIdx = betSteps.findIndex((b) => Math.abs(b - betAmount) < 0.01);
+    if (isSpinning || !onBetChange) return;
+    const currentIdx = betSteps.findIndex((b) => Math.abs(b - currentBet) < 0.01);
     if (currentIdx > 0) {
       onBetChange(betSteps[currentIdx - 1]);
-    } else if (betAmount > 0.2) {
-      onBetChange(Math.max(0.2, Number((betAmount - 0.5).toFixed(2))));
+    } else if (currentBet > 0.2) {
+      onBetChange(Math.max(0.2, Number((currentBet - 0.5).toFixed(2))));
     }
   };
 
   const handleIncreaseBet = () => {
-    if (isSpinning) return;
-    const currentIdx = betSteps.findIndex((b) => Math.abs(b - betAmount) < 0.01);
+    if (isSpinning || !onBetChange) return;
+    const currentIdx = betSteps.findIndex((b) => Math.abs(b - currentBet) < 0.01);
     if (currentIdx >= 0 && currentIdx < betSteps.length - 1) {
       onBetChange(betSteps[currentIdx + 1]);
     } else {
-      onBetChange(Math.min(100, Number((betAmount + 1).toFixed(2))));
+      onBetChange(Math.min(100, Number((currentBet + 1).toFixed(2))));
+    }
+  };
+
+  const handleAutoClick = () => {
+    if (autoSpinsRemaining > 0) {
+      if (onStopAutoplay) {
+        onStopAutoplay();
+      } else if (onToggleAutoplay) {
+        onToggleAutoplay();
+      }
+    } else {
+      if (onOpenAutoplay) {
+        onOpenAutoplay();
+      } else if (onToggleAutoplay) {
+        onToggleAutoplay();
+      }
     }
   };
 
@@ -60,7 +100,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
           WIN
         </span>
         <span className="font-['MStiffHei_PRC_UltraBold'] font-extrabold text-[17px] text-[#ffffff] tabular-nums tracking-wide">
-          {winAmount.toFixed(2)}
+          {currentWinVal.toFixed(2)}
         </span>
       </div>
 
@@ -80,17 +120,17 @@ export const ControlBar: React.FC<ControlBarProps> = ({
 
         {/* Auto button (.sq) */}
         <button
-          onClick={onToggleAutoplay}
+          onClick={handleAutoClick}
           aria-label="Autoplay"
           className={`w-[42px] h-[44px] btn-dark flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-all cursor-pointer ${
             autoSpinsRemaining > 0 ? 'active' : ''
           }`}
         >
-          <RefreshCw
-            className={`w-5 h-5 ${
-              autoSpinsRemaining > 0 ? 'text-[#f6b01a] animate-spin' : 'text-[#f6d478]'
-            }`}
-          />
+          {autoSpinsRemaining > 0 ? (
+            <Square className="w-4 h-4 text-red-400 fill-red-400" />
+          ) : (
+            <RefreshCw className="w-5 h-5 text-[#f6d478]" />
+          )}
           <span className="text-[8px] font-bold text-[#aab] uppercase tracking-tighter">
             {autoSpinsRemaining > 0 ? `${autoSpinsRemaining}` : 'AUTO'}
           </span>
@@ -119,7 +159,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
           {/* Bet Minus */}
           <button
             onClick={handleDecreaseBet}
-            disabled={isSpinning || betAmount <= 0.2}
+            disabled={isSpinning || currentBet <= 0.2}
             className="w-5 h-5 rounded-full bg-[#1e2e48] border border-[#a07830] flex items-center justify-center text-[#f6d478] active:scale-90 disabled:opacity-30 cursor-pointer"
           >
             <Minus className="w-3 h-3" />
@@ -135,14 +175,14 @@ export const ControlBar: React.FC<ControlBarProps> = ({
               BET
             </span>
             <span className="font-['MStiffHei_PRC_UltraBold'] font-black text-sm text-white tabular-nums leading-tight">
-              {betAmount.toFixed(2)}
+              {currentBet.toFixed(2)}
             </span>
           </button>
 
           {/* Bet Plus */}
           <button
             onClick={handleIncreaseBet}
-            disabled={isSpinning || betAmount >= 100}
+            disabled={isSpinning || currentBet >= 100}
             className="w-5 h-5 rounded-full bg-[#1e2e48] border border-[#a07830] flex items-center justify-center text-[#f6d478] active:scale-90 disabled:opacity-30 cursor-pointer"
           >
             <Plus className="w-3 h-3" />
